@@ -39,6 +39,7 @@ jobs:
               Path('index.html'),
               Path('get-started.html'),
               Path('readiness-check/index.html'),
+              Path('readiness-check/bank/index.html'),
               Path('pricing/index.html'),
               Path('financial-services/index.html'),
               Path('healthcare/index.html'),
@@ -46,6 +47,7 @@ jobs:
               Path('reference-architecture/index.html'),
               Path('evidence-assistant/index.html'),
               Path('intake-thank-you/index.html'),
+              Path('intake-thank-you/bank/index.html'),
           ]
           marketplace = 'https://aws.amazon.com/marketplace/pp/prodview-ipxmlnusygyb4'
 
@@ -313,7 +315,7 @@ jobs:
             cat /tmp/digitrust-site.log
             exit 1
           fi
-          for path in / /readiness-check/ /get-started.html /pricing/ /financial-services/ /healthcare/ /aws-marketplace/ /reference-architecture/; do
+          for path in / /readiness-check/ /readiness-check/bank/ /intake-thank-you/bank/ /get-started.html /pricing/ /financial-services/ /healthcare/ /aws-marketplace/ /reference-architecture/; do
             curl --fail --silent --show-error "http://127.0.0.1:8000${path}" >/dev/null
           done
           echo 'STATIC_SITE_SMOKE_TEST: PASS'

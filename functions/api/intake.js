@@ -1,5 +1,5 @@
 import { recordEvent } from "./events.js";
-import { campaignCategories, SESSION_ID } from "../../assets/measurement-schema.js";
+import { BANK_CLAIM_PATH, BANK_RECEIPT_PATH, BANK_REVIEWER_CAMPAIGN, campaignCategories, SESSION_ID } from "../../assets/measurement-schema.js";
 import { readSession, requestMeasurementAllowed } from "../_lib/measurement.js";
 import { turnstileConfigured, verifyTurnstile } from "../_lib/turnstile.js";
 
@@ -18,7 +18,9 @@ const ALLOWED_KEYS = new Set([
   "business_goal",
   "company",
   "consent",
+  "decision_date",
   "email",
+  "form_variant",
   "full_name",
   "intent",
   "landing_page",
@@ -30,6 +32,7 @@ const ALLOWED_KEYS = new Set([
   "utm_medium",
   "utm_source",
   "utm_term",
+  "vendor_claim",
   "website_check",
   "workflow_type",
   "cf-turnstile-response",
@@ -90,8 +93,14 @@ function cleanText(value, maximumLength) {
   return cleaned.length <= maximumLength ? cleaned : null;
 }
 
+function validDecisionDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function normalizeFormBody(rawBody) {
-  const params = new URLSearchParams(rawBody);
+  const params = rawBody instanceof URLSearchParams ? rawBody : new URLSearchParams(rawBody);
   const values = {};
 
   for (const [key, value] of params) {
@@ -117,7 +126,15 @@ function normalizeFormBody(rawBody) {
 
   if (!fullName || !email || !EMAIL_PATTERN.test(email) || !company) return null;
   if (role === null || businessGoal === null || websiteCheck === null) return null;
-  if (!workflowType || !ALLOWED_WORKFLOWS.has(workflowType)) return null;
+  const bankClaim = values.form_variant === "bank-claim";
+  const vendorClaim = cleanText(values.vendor_claim || "", 1200);
+  const decisionDate = values.decision_date || "";
+  if (bankClaim) {
+    if (intent !== "readiness-check" || !vendorClaim || (decisionDate && !validDecisionDate(decisionDate))) return null;
+  } else {
+    if (values.form_variant !== undefined || values.vendor_claim !== undefined || values.decision_date !== undefined) return null;
+    if (!ALLOWED_WORKFLOWS.has(workflowType)) return null;
+  }
   if (values.consent !== "Agreed") return null;
   if (!intent || !SAFE_SLUG.test(intent) || !ALLOWED_INTENTS.has(intent)) return null;
 
@@ -142,6 +159,9 @@ function normalizeFormBody(rawBody) {
     email,
     company,
     role,
+    bankClaim,
+    vendorClaim,
+    decisionDate,
     workflowType,
     businessGoal,
     intent,
@@ -162,10 +182,16 @@ function buildMessageText(intake, submissionId, submittedAt) {
     `Submitted at: ${submittedAt}`,
     `Full name: ${intake.fullName}`,
     `Work email: ${intake.email}`,
-    `Company: ${intake.company}`,
-    `Role or title: ${intake.role || "Not provided"}`,
-    `Primary AI workflow: ${intake.workflowType}`,
-    `Business goal: ${intake.businessGoal || "Not provided"}`,
+    ...(intake.bankClaim ? [
+      `Bank: ${intake.company}`,
+      `Public vendor claim or link: ${intake.vendorClaim}`,
+      `Decision date: ${intake.decisionDate || "Not provided"}`,
+    ] : [
+      `Company: ${intake.company}`,
+      `Role or title: ${intake.role || "Not provided"}`,
+      `Primary AI workflow: ${intake.workflowType}`,
+      `Business goal: ${intake.businessGoal || "Not provided"}`,
+    ]),
     `Intent: ${intake.intent}`,
     "Consent: Agreed",
     `Ad measurement: ${intake.adMeasurementConsent ? "Opted in" : "Not opted in"}`,
@@ -359,11 +385,20 @@ function redirectTo(request, path, headers = {}) {
   });
 }
 
-function intakeFailureResponse(request, status, intent) {
-  const path = intent === "readiness-check" ? "/readiness-check/" : "/get-started";
-  return redirectTo(request, `${path}?status=${status}#intake`, {
-    "Cache-Control": "no-store",
-  });
+function intakeFailureResponse(request, status, form) {
+  const intents = form.getAll("intent");
+  const readiness = intents.length === 1 && intents[0] === "readiness-check";
+  const params = new URLSearchParams({ status });
+  let path = readiness ? "/readiness-check/" : "/get-started";
+  if (readiness && form.get("form_variant") === "bank-claim") {
+    path = BANK_CLAIM_PATH;
+    if (form.get("utm_campaign")?.trim().toLowerCase() === BANK_REVIEWER_CAMPAIGN) {
+      params.set("utm_campaign", BANK_REVIEWER_CAMPAIGN);
+      if (form.get("utm_source") === "chatgpt") params.set("utm_source", "chatgpt");
+      if (form.get("utm_medium") === "paid") params.set("utm_medium", "paid");
+    }
+  }
+  return redirectTo(request, `${path}?${params}#intake`);
 }
 
 function plainResponse(status, message) {
@@ -418,11 +453,10 @@ export async function onRequestPost(context, runtime = {}) {
     return plainResponse(413, "Payload too large");
   }
 
-  const intake = normalizeFormBody(rawBody);
-  if (!intake) {
-    const intents = new URLSearchParams(rawBody).getAll("intent");
-    return intakeFailureResponse(request, "invalid", intents.length === 1 ? intents[0] : null);
-  }
+  const form = new URLSearchParams(rawBody);
+  const fail = (status) => intakeFailureResponse(request, status, form);
+  const intake = normalizeFormBody(form);
+  if (!intake) return fail("invalid");
 
   if (intake.websiteCheck) {
     return redirectTo(request, "/intake-thank-you/");
@@ -431,11 +465,11 @@ export async function onRequestPost(context, runtime = {}) {
   const sesConfiguration = loadSesConfiguration(context.env);
   if (!sesConfiguration) {
     console.error("AWS_SES_CONFIGURATION_MISSING");
-    return intakeFailureResponse(request, "delivery-unavailable", intake.intent);
+    return fail("delivery-unavailable");
   }
 
   if (!await verifyTurnstile(intake.turnstileToken, request, context.env, runtime.verifyFetch || fetch)) {
-    return intakeFailureResponse(request, "verification-failed", intake.intent);
+    return fail("verification-failed");
   }
 
   const submissionId = crypto.randomUUID();
@@ -453,7 +487,7 @@ export async function onRequestPost(context, runtime = {}) {
     );
   } catch (error) {
     console.error("INTAKE_EMAIL_REQUEST_FAILED");
-    return intakeFailureResponse(request, "delivery-unavailable", intake.intent);
+    return fail("delivery-unavailable");
   }
 
   if (!delivery.accepted) {
@@ -464,7 +498,7 @@ export async function onRequestPost(context, runtime = {}) {
       provider_error_code: delivery.errorCode,
       submission_id: submissionId,
     }));
-    return intakeFailureResponse(request, "delivery-unavailable", intake.intent);
+    return fail("delivery-unavailable");
   }
 
   console.log(JSON.stringify({
@@ -498,7 +532,7 @@ export async function onRequestPost(context, runtime = {}) {
     console.error("CONVERSION_ANALYTICS_WRITE_FAILED");
   }
 
-  return redirectTo(request, "/intake-thank-you/", { "Set-Cookie": adReceipt });
+  return redirectTo(request, intake.bankClaim ? BANK_RECEIPT_PATH : "/intake-thank-you/", { "Set-Cookie": adReceipt });
 }
 
 export {

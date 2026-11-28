@@ -533,3 +533,105 @@ test("readiness failures return to the offer and never count as accepted inquiri
     assert.equal(points.length, 0);
   }
 });
+
+function bankClaimForm(overrides = {}) {
+  return new URLSearchParams({
+    intent: "readiness-check",
+    form_variant: "bank-claim",
+    vendor_claim: "The vendor says training is disabled for its business plan.",
+    full_name: "Example Reviewer",
+    company: "Fictional Bank",
+    email: "reviewer@example.org",
+    consent: "Agreed",
+    "cf-turnstile-response": "test-token",
+    ...overrides,
+  });
+}
+
+test("bank notifications carry the claim, optional date, reply address and actual campaign only", async () => {
+  const paid = { utm_campaign: "bank_reviewer_pilot", utm_source: "chatgpt", utm_medium: "paid" };
+  for (const fields of [{ ...paid, decision_date: "2028-02-29" }, { vendor_claim: "https://vendor.example/public-terms" }]) {
+    const submitted = bankClaimForm(fields);
+    const messages = [];
+    const points = [];
+    const response = await onRequestPost({
+      request: makeRequest(submitted),
+      env: { ...SES_ENV, CONVERSION_EVENTS: { writeDataPoint: (point) => points.push(point) } },
+    }, { fetch: async (_url, options) => {
+      messages.push(JSON.parse(options.body));
+      return Response.json({ MessageId: "simulated-acceptance" });
+    } });
+    assert.equal(response.headers.get("Location"), "https://www.digitranshq.com/intake-thank-you/bank/");
+    assert.match(response.headers.get("Set-Cookie"), /Max-Age=0/);
+    assert.equal(messages.length, 1);
+    const [message] = messages;
+    assert.deepEqual(message.Destination.ToAddresses, ["info@digitranshq.com"]);
+    assert.deepEqual(message.ReplyToAddresses, [submitted.get("email")]);
+    assert.equal(message.Content.Simple.Subject.Data, "New DigiTrust Readiness Check Request");
+    const lines = message.Content.Simple.Body.Text.Data.split("\n");
+    for (const line of [
+      "Bank: Fictional Bank", "Full name: Example Reviewer", "Work email: reviewer@example.org",
+      "Public vendor claim or link: " + submitted.get("vendor_claim"),
+      "Decision date: " + (fields.decision_date || "Not provided"),
+      "UTM campaign: " + (fields.utm_campaign || "Not provided"),
+    ]) assert.ok(lines.includes(line), line);
+    assert.equal(points.length, 1);
+    assert.equal(points[0].blobs[7], fields.utm_campaign || "none");
+    for (const name of ["email", "company", "full_name", "vendor_claim", "decision_date"]) {
+      if (submitted.get(name)) assert.ok(!JSON.stringify(points).includes(submitted.get(name)));
+    }
+  }
+});
+
+test("an accepted opted-in bank form uses the existing measured readiness receipt", async () => {
+  const sessionId = crypto.randomUUID();
+  const db = testDatabase();
+  await acceptSessionEvent(db, { sessionId, event: "readiness_intake_started",
+    source: "chatgpt", medium: "paid", campaign: "bank_reviewer_pilot" }, FIXED_TIME.getTime());
+  const points = [];
+  const response = await onRequestPost({
+    request: makeRequest(bankClaimForm({ measurement_session: sessionId, measurement_scope: "external", ad_measurement_consent: "Agreed" })),
+    env: { ...SES_ENV, MEASUREMENT_DB: db, CONVERSION_EVENTS: { writeDataPoint: (point) => points.push(point) } },
+  }, { fetch: async () => Response.json({ MessageId: "simulated-acceptance" }) });
+  assert.equal(response.headers.get("Location"), "https://www.digitranshq.com/intake-thank-you/bank/");
+  assert.match(response.headers.get("Set-Cookie"), /^__Host-digitrust_readiness_conversion=[0-9a-f-]{36}\./);
+  assert.deepEqual(points.map((point) => point.blobs.slice(5)), [["chatgpt", "paid", "bank_reviewer_pilot", "external"]]);
+});
+
+test("bank review requires a claim and validates the optional date and purpose", () => {
+  for (const fields of [{ vendor_claim: "  " }, { vendor_claim: "a".repeat(1201) }, { decision_date: "2027-02-29" },
+    { decision_date: "2026-13-04" }, { decision_date: "December" }, { intent: "quickstart" },
+    { form_variant: "unknown" }, { consent: "" }, { email: "bad" }]) {
+    assert.equal(normalizeFormBody(bankClaimForm(fields)), null);
+  }
+  for (const name of ["vendor_claim", "full_name", "company", "email", "form_variant"]) {
+    const data = bankClaimForm();
+    data.delete(name);
+    assert.equal(normalizeFormBody(data), null);
+  }
+  assert.equal(normalizeFormBody(validForm({ vendor_claim: "unexpected" })), null);
+  assert.equal(normalizeFormBody(validForm({ decision_date: "2026-12-01" })), null);
+});
+
+test("a bank form retry retains the offer and only recognized pilot tags", async () => {
+  for (const [overrides, runtime, status] of [
+    [{ vendor_claim: "", utm_campaign: "other", utm_source: "private@example.org" }, {}, "invalid"],
+    [{ utm_campaign: "bank_reviewer_pilot", utm_source: "chatgpt", utm_medium: "paid" },
+      { verifyFetch: async () => Response.json({ success: false }) }, "verification-failed"],
+    [{}, { fetch: async () => Response.json({}, { status: 503 }) }, "delivery-unavailable"],
+  ]) {
+    const points = [];
+    const response = await onRequestPost({
+      request: makeRequest(bankClaimForm(overrides)),
+      env: { ...SES_ENV, CONVERSION_EVENTS: { writeDataPoint: (point) => points.push(point) } },
+    }, runtime);
+    const retry = new URL(response.headers.get("Location"));
+    assert.equal(retry.pathname, "/readiness-check/bank/");
+    assert.equal(retry.hash, "#intake");
+    const expected = { status };
+    if (overrides.utm_campaign === "bank_reviewer_pilot") Object.assign(expected, overrides);
+    assert.deepEqual(Object.fromEntries(retry.searchParams), expected);
+    assert.equal(points.length, 0);
+    assert.match(response.headers.get("Set-Cookie"), /Max-Age=0/);
+  }
+});

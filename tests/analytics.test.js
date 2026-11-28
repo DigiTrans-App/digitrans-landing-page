@@ -51,6 +51,10 @@ test("readiness stages remain distinct after a general inquiry and retain ChatGP
   const fields = { "digitrust-intake": form, measurement_session: { value: "" }, measurement_scope: { value: "" } };
   const doc = { visibilityState: "visible", hasFocus: () => true, addEventListener: (name, callback) => listeners.set(name, callback), getElementById: (id) => fields[id] || null };
   setupConversionAnalytics(win, doc);
+  const sampleLink = { getAttribute: (name) => name === "href" ? "#example" : null, closest: () => null };
+  const beforeSample = beacons.length;
+  listeners.get("click")({ isTrusted: true, target: { closest: () => sampleLink } });
+  assert.equal(beacons.length, beforeSample);
   const link = { getAttribute: (name) => name === "href" ? "#intake" : null, closest: () => null };
   listeners.get("click")({ isTrusted: true, target: { closest: () => link } });
   formListeners.get("input")({ isTrusted: true, target: { id: "company", matches: () => true } });

@@ -1,3 +1,5 @@
+import { BANK_RECEIPT_PATH } from "./measurement-schema.js";
+
 // Optional OpenAI Ads measurement. No SDK or ad event loads before consent.
 const PIXEL_ID = "WLmDmui7WhvhS8rnX2p2he";
 const CONSENT_KEY = "digitrust_ad_measurement_consent";
@@ -93,7 +95,7 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
   win.addEventListener?.("hashchange", () => { if (!browserAllowed(win)) revoke(); });
 
   async function reportAcceptedRequest() {
-    if (win.location.pathname !== "/intake-thank-you/") return false;
+    if (!["/intake-thank-you/", BANK_RECEIPT_PATH].includes(win.location.pathname)) return false;
     const eventId = readReceipt(doc, now());
     clearCookie(doc, RECEIPT_COOKIE); // A reload or direct page visit is not a new lead.
     if (!eventId || !await initialize()) return false;

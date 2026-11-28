@@ -46,6 +46,7 @@ jobs:
               Path('index.html'),
               Path('get-started.html'),
               Path('readiness-check/index.html'),
+              Path('readiness-check/bank/index.html'),
               Path('pricing/index.html'),
               Path('financial-services/index.html'),
               Path('healthcare/index.html'),

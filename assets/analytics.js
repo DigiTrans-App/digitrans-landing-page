@@ -1,6 +1,6 @@
 import {
   SCHEMA_VERSION, SESSION_IDLE_MS, SESSION_MAX_MS, SESSION_ID,
-  PATHS, PLACEMENTS, campaignCategories, category,
+  BANK_CLAIM_PATH, BANK_RECEIPT_PATH, PATHS, PLACEMENTS, campaignCategories, category,
 } from "./measurement-schema.js";
 
 const EVENT_NAMES = Object.freeze([
@@ -48,7 +48,9 @@ function normalizePath(value) {
   try {
     let path = new URL(String(value || "/"), "https://analytics.invalid").pathname;
     if (path === "/get-started.html" || path === "/get-started/") path = "/get-started";
-    if (path === "/readiness-check" || path === "/readiness-check/index.html") path = "/readiness-check/";
+    const directory = path.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
+    if (directory === "/readiness-check/" || directory === BANK_CLAIM_PATH) return "/readiness-check/";
+    if (directory === BANK_RECEIPT_PATH) return "/intake-thank-you/";
     return PATHS.includes(path) ? path : "/";
   } catch (error) {
     return "/";
@@ -206,6 +208,7 @@ function isBriefingLink(link, browserWindow) {
   try {
     const url = new URL(link.getAttribute("href"), browserWindow.location.href);
     if (url.origin !== browserWindow.location.origin) return false;
+    if (url.pathname === browserWindow.location.pathname && url.hash && url.hash !== "#intake") return false;
     return ["/get-started", "/readiness-check/"].includes(normalizePath(url.pathname));
   } catch (error) {
     return false;

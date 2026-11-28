@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Check an AI vendor claim | DigiTrans</title>
+  <meta name="description" content="Request a complimentary written review of one public AI vendor claim before your bank buys or renews." />
+  <link rel="canonical" href="https://www.digitranshq.com/readiness-check/bank/" />
+  <meta property="og:title" content="Check an AI vendor claim | DigiTrans" />
+  <meta property="og:image" content="https://www.digitranshq.com/assets/digitrans-emblem.png" />
+  <meta property="og:image:alt" content="DigiTrans emblem" />
+  <link rel="icon" href="/assets/digitrans-emblem.png" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/assets/bank-claim.css" />
+</head>
+<body class="bank-page">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="bank-header">
+    <nav class="bank-wrap bank-nav" aria-label="Primary navigation">
+      <a href="/" aria-label="DigiTrans home"><img src="/assets/digitrans-emblem.png" width="52" height="52" alt="DigiTrans" /></a>
+      <a href="/financial-services/" data-campaign-link>Financial services</a>
+    </nav>
+  </header>
+  <main id="main" class="bank-wrap bank-main">
+    <header class="bank-intro">
+      <h1>Check an AI vendor claim</h1>
+      <p>Is your bank buying or renewing an AI product in the next 60 days? Send DigiTrans one public vendor claim. We’ll email you a complimentary written review covering what the evidence supports, what’s missing, and what to ask the vendor.</p>
+    </header>
+    <div class="bank-layout">
+      <section id="intake" aria-label="Request a written claim review">
+        <form class="intake-form bank-form" id="digitrust-intake" action="/api/intake" method="POST">
+          <input type="hidden" name="form_variant" value="bank-claim" />
+          <input type="hidden" name="intent" id="intent" value="readiness-check" data-fixed-intent="true" />
+          <input type="hidden" name="utm_source" id="utm_source" value="" />
+          <input type="hidden" name="utm_medium" id="utm_medium" value="" />
+          <input type="hidden" name="utm_campaign" id="utm_campaign" value="" />
+          <input type="hidden" name="utm_term" id="utm_term" value="" />
+          <input type="hidden" name="utm_content" id="utm_content" value="" />
+          <input type="hidden" name="referrer" id="referrer" value="" />
+          <input type="hidden" name="landing_page" id="landing_page" value="" />
+          <input type="hidden" name="source_path" id="source_path" value="" />
+          <input type="hidden" name="measurement_session" id="measurement_session" value="" />
+          <input type="hidden" name="measurement_scope" id="measurement_scope" value="unmeasured" />
+          <div class="bot-field" aria-hidden="true"><label>Leave this field empty<input type="text" name="website_check" id="website_check" tabindex="-1" autocomplete="off" /></label></div>
+          <div class="form-grid">
+            <div class="field full bank-claim-field">
+              <label for="vendor_claim">What claim do you need to verify before your bank buys or renews?</label>
+              <p class="field-note" id="claim-help">Paste a public link or write the claim in one sentence. Please leave out confidential bank, customer, and vendor information. <a href="#example">See an example</a>.</p>
+              <textarea id="vendor_claim" name="vendor_claim" required maxlength="1200" aria-describedby="claim-help"></textarea>
+            </div>
+            <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" type="text" autocomplete="name" required maxlength="120" /></div>
+            <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="180" /></div>
+            <div class="field"><label for="company">Bank name</label><input id="company" name="company" type="text" autocomplete="organization" required maxlength="160" /></div>
+            <div class="field"><label for="decision_date">Decision date <span>(optional)</span></label><input id="decision_date" name="decision_date" type="date" /></div>
+            <div class="field full"><div class="consent"><input id="consent" name="consent" type="checkbox" value="Agreed" required /><label for="consent">I have read the <a href="/privacy/">Website Privacy Notice</a>. I agree that DigiTrans LLC may use this information to evaluate and respond to my request, and I will not submit secrets, credentials, payment information, regulated data, production customer records, classified or export-controlled data, or confidential legal materials. <span class="required">*</span></label></div></div>
+            <div class="field full"><div class="consent"><input id="ad_measurement_consent" name="ad_measurement_consent" type="checkbox" value="Agreed" /><label for="ad_measurement_consent">Optional: allow OpenAI ad measurement using cookies, ad click information, and hashed contact information to connect this request to our ads. <a href="/privacy/#ad-measurement">Details and choices</a>.</label></div><p class="field-note" id="ad-measurement-status" aria-live="polite">Your request works whether or not you allow ad measurement.</p></div>
+          </div>
+          <p class="form-status" id="intake-status" role="alert" hidden></p>
+          <div id="intake-verification" aria-label="Spam protection"></div>
+          <noscript><p>Please enable JavaScript to complete spam verification, or email <a href="mailto:info@digitranshq.com">info@digitranshq.com</a>.</p></noscript>
+          <button class="btn primary bank-submit" type="submit">Request my written claim review</button>
+        </form>
+      </section>
+      <aside id="example" class="bank-example" aria-labelledby="example-title">
+        <h2 id="example-title">A fictional review</h2>
+        <dl>
+          <dt>Vendor claim</dt>
+          <dd class="sample-claim">“We never use bank prompts to train our models.”</dd>
+          <dt>What the evidence supports</dt>
+          <dd>The product guide shows a setting to turn training off. It leaves open whether that setting applies to the plan the bank would buy.</dd>
+          <dt>What to ask the vendor</dt>
+          <dd>“Which terms cover our plan, and can you show us the training setting that would apply to our workspace?”</dd>
+        </dl>
+        <p>The bank’s third-party risk lead can check the reply before signing off.</p>
+        <a href="#vendor_claim">Back to the claim field</a>
+      </aside>
+    </div>
+  </main>
+  <footer class="bank-footer"><div class="bank-wrap">
+    <span>© <span data-current-year>2026</span> DigiTrans LLC</span>
+    <a href="/privacy/">Privacy</a><a href="mailto:info@digitranshq.com">Contact DigiTrans</a>
+  </div></footer>
+  <script src="/assets/site.js" defer></script>
+  <script type="module" src="/assets/analytics.js"></script>
+  <script type="module" src="/assets/intake-verification.js"></script>
+  <script type="module" src="/assets/ad-conversions.js"></script>
+</body>
+</html>

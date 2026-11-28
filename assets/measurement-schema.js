@@ -5,7 +5,10 @@ export const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
 export const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export const SOURCES = ["direct_or_unknown", "chatgpt", "linkedin", "aws", "google", "bing", "email", "partner", "other"];
 export const MEDIUMS = ["unknown", "paid", "social", "email", "referral", "organic", "other"];
-export const CAMPAIGNS = ["none", "digitrust_evidence_assurance", "bank_reviewer_pilot", "aws-cosell", "readiness-review", "healthcare", "financial-services", "evidence-assistant", "general", "other"];
+export const BANK_REVIEWER_CAMPAIGN = "bank_reviewer_pilot";
+export const BANK_CLAIM_PATH = "/readiness-check/bank/";
+export const BANK_RECEIPT_PATH = "/intake-thank-you/bank/";
+export const CAMPAIGNS = ["none", "digitrust_evidence_assurance", BANK_REVIEWER_CAMPAIGN, "aws-cosell", "readiness-review", "healthcare", "financial-services", "evidence-assistant", "general", "other"];
 export const PLACEMENTS = ["unknown", "page", "navigation", "hero", "pilot_summary", "pilot", "closing", "marketplace", "industry", "assistant_guide", "synthetic_demo", "assistant_news", "content", "homepage_assistant", "decision_review", "intake_form", "aws_ses_intake"];
 export const PATHS = ["/", "/readiness-check/", "/get-started", "/pricing/", "/healthcare/", "/financial-services/", "/aws-marketplace/", "/reference-architecture/", "/evidence-assistant/", "/privacy/", "/privacy/digitrust-evidence-assistant/", "/terms/", "/intake-thank-you/", "/thank-you/", "/news/aws-validated-software-path/", "/news/digitrust-evidence-assistant-chatgpt/"];
 

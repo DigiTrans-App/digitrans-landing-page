@@ -95,3 +95,14 @@ test("the optional checkbox does not load before consent and can revoke and rest
   assert.deepEqual([...b.win.oaiq.q.at(-1)], ["consent", true]);
   assert.equal(b.win.oaiq.q.some((args) => args[0] === "measure"), false);
 });
+
+test("the bank receipt reports the existing event once, only with consent and a fresh receipt", async () => {
+  for (const [options, expected] of [[{}, true], [{ consent: false }, false], [{ receipt: "" }, false]]) {
+    const b = browser({ path: "/intake-thank-you/bank/", ...options });
+    assert.equal(await setupAdConversions(b.win, b.doc, () => NOW).result, expected);
+    assert.equal(await setupAdConversions(b.win, b.doc, () => NOW).result, false);
+    const measures = b.win.oaiq?.q.filter((args) => args[0] === "measure") || [];
+    assert.equal(measures.length, Number(expected));
+    if (expected) assert.equal(measures[0][1], "lead_created");
+  }
+});

@@ -63,13 +63,13 @@ Run `Check-Analytics.bat -Days 30`. Read schema-2 external counts as the new fun
 
 The homepage's primary offer leads to `/readiness-check/`: a complimentary initial review of one or two AI workflows and a short written summary of evidence gaps, review responsibilities, and recommended next steps. Paid implementation, expanded assessment, and software are scoped separately. The form fixes its request type to `readiness-check`, even if a visitor previously explored another engagement.
 
-The current ad keeps its destination and budget. Its link uses the fixed categories `utm_source=chatgpt`, `utm_medium=paid`, and `utm_campaign=digitrust_evidence_assurance`. Same-origin campaign links carry these parameters to the offer. Session attribution keeps the first measured source; raw attribution remains only with the inquiry email. These tags identify the campaign link, not independently verified ad delivery.
+The ChatGPT ad links use `utm_source=chatgpt` and `utm_medium=paid`. The Bank Reviewer Pilot uses `utm_campaign=bank_reviewer_pilot`. The DigiTrust Evidence Assurance campaign uses `utm_campaign=digitrust_evidence_assurance`. Links within the site carry these parameters to the offer. Session attribution keeps the first measured campaign, and the inquiry email includes the campaign parameters submitted with the form. Use Ads Manager to verify delivery.
 
-The report adds a ChatGPT ad readiness section. Read each row separately:
+The report shows the following readiness stages for each ChatGPT ad campaign.
 
 | Event | Meaning |
 | --- | --- |
-| `session_started` | A screened session tagged with the current ChatGPT ad campaign, anywhere on the site. |
+| `session_started` | A screened session tagged with the indicated ChatGPT ad campaign, anywhere on the site. |
 | `readiness_cta_clicked` | A trusted click on a link to the readiness offer or its form; once per session. |
 | `readiness_check_viewed` | The readiness page became visible; once per session, including a direct visit. |
 | `readiness_intake_started` | A trusted interaction with a real form field on the readiness page; once per session. |

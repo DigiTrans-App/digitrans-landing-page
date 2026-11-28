@@ -3,6 +3,8 @@ import { createHash, createHmac } from "node:crypto";
 import test from "node:test";
 import { testDatabase } from "./d1-helper.js";
 import { acceptSessionEvent } from "../functions/_lib/measurement.js";
+import { campaignCategories } from "../assets/measurement-schema.js";
+import { onRequestPost as postMeasurement } from "../functions/api/events.js";
 
 import {
   INTAKE_RECIPIENT,
@@ -487,6 +489,34 @@ test("accepted readiness inquiry binds the campaign to its email and measured su
   assert.match(messages[0].Content.Simple.Body.Text.Data, /Submission ID: [a-f0-9-]+/);
   assert.deepEqual(points.map((p) => p.blobs), [["lead_submitted", "/intake-thank-you/", "aws_ses_intake", "readiness-check", "2", "chatgpt", "paid", "digitrust_evidence_assurance", "external"]]);
   assert.equal(JSON.stringify(points).includes(id), false);
+});
+
+test("a bank reviewer pilot session retains its campaign through an opted-in readiness submission", async () => {
+  const attribution = { utm_source: "chatgpt", utm_medium: "paid", utm_campaign: "bank_reviewer_pilot" };
+  const sessionId = crypto.randomUUID();
+  const points = [];
+  const env = { ...SES_ENV, MEASUREMENT_DB: testDatabase(), CONVERSION_EVENTS: { writeDataPoint: (point) => points.push(point) } };
+  const request = new Request("https://www.digitranshq.com/api/events", {
+    method: "POST",
+    headers: { Origin: "https://www.digitranshq.com", "Content-Type": "application/json" },
+    body: JSON.stringify({
+      event: "session_started", page: "/readiness-check/", placement: "page", intent: "readiness-check",
+      schema_version: "2", session_id: sessionId, ...campaignCategories(attribution),
+    }),
+  });
+  const measured = await postMeasurement({ request, env }, { now: () => FIXED_TIME.getTime() });
+  assert.equal(measured.status, 204);
+
+  const form = validForm({ ...attribution, intent: "readiness-check", email: "reviewer@example.com",
+    measurement_scope: "external", measurement_session: sessionId, ad_measurement_consent: "Agreed" });
+  const accepted = await onRequestPost({ request: makeRequest(form), env }, {
+    fetch: async () => Response.json({ MessageId: "accepted-pilot-fixture" }),
+  });
+  assert.match(accepted.headers.get("Set-Cookie"), /^__Host-digitrust_readiness_conversion=[0-9a-f-]{36}\./);
+  assert.deepEqual(points.map((point) => [point.blobs[0], ...point.blobs.slice(5)]), [
+    ["session_started", "chatgpt", "paid", "bank_reviewer_pilot", "external"],
+    ["lead_submitted", "chatgpt", "paid", "bank_reviewer_pilot", "external"],
+  ]);
 });
 
 test("readiness failures return to the offer and never count as accepted inquiries", async () => {

@@ -36,6 +36,12 @@ Examples:
 
 Keep names, emails, customer/account identifiers and recipient-specific IDs out of tracking links. Unknown values become `other` in aggregate events. First-session campaign categories remain fixed as the visitor navigates; the existing intake attribution fields may reflect later campaign parameters and are kept only with the inquiry. Empty referrers mean `direct_or_unknown`, not proof of a typed URL. Historical unknown sources cannot be recovered.
 
+### AI referrals and customer inquiries
+
+The first measured session can identify ChatGPT, Claude, Perplexity and Copilot from a known referring host or source tag, including `utm_source=chatgpt.com`. These categories apply to new sessions after release. A provider referral can come from a search, an ordinary chat or an app. Keep paid media and named campaigns such as `evidence-assistant` separate. Count Google and Bing search traffic in their existing categories. Their webmaster reports provide evidence of appearances in AI answers.
+
+Compare external `session_started` counts with accepted `lead_submitted` events from the same period. Use the submission ID in the business inbox to review each readiness or pilot request and remove duplicates or internal tests. Record a customer as AI-search-sourced when the inquiry identifies that route. Keep provider-only and unknown sources visible. A citation alone does not identify which customer inquired.
+
 ## Cloudflare configuration
 
 Use the existing `digitranshq` Pages project, with dashboard/API-managed settings. Preserve SES secrets, Analytics Engine bindings and all other project settings.

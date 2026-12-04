@@ -40,6 +40,26 @@ test("only fixed paths, placements, intent and campaign categories leave the bro
   assert.equal(campaignCategories({}, "https://linkedin.com.attacker.example/").source, "other");
 });
 
+test("AI referrals use fixed provider names and preserve explicit campaign attribution", () => {
+  const expectedSources = new Map([
+    ["chatgpt.com", "chatgpt"], ["chat.openai.com", "chatgpt"], ["claude.ai", "claude"],
+    ["www.perplexity.ai", "perplexity"], ["copilot.microsoft.com", "copilot"], ["copilot.com", "copilot"],
+  ]);
+  for (const [host, source] of expectedSources) {
+    const actual = campaignCategories({}, `https://${host}/search?q=private`);
+    assert.deepEqual(actual, { source, medium: "referral", campaign: "none" });
+    assert.ok(normalizePayload({ ...base, ...actual }));
+  }
+  assert.deepEqual(campaignCategories({ utm_source: "chatgpt.com" }), { source: "chatgpt", medium: "unknown", campaign: "none" });
+  assert.deepEqual(campaignCategories({ utm_source: "chatgpt", utm_medium: "paid", utm_campaign: "bank_reviewer_pilot" }, "https://claude.ai/"),
+    { source: "chatgpt", medium: "paid", campaign: "bank_reviewer_pilot" });
+  assert.deepEqual(campaignCategories({ utm_medium: "paid" }, "https://chatgpt.com/"), { source: "chatgpt", medium: "paid", campaign: "none" });
+  assert.equal(campaignCategories({ utm_campaign: "evidence-assistant" }, "https://chatgpt.com/").campaign, "evidence-assistant");
+  assert.equal(campaignCategories({}, "https://claude.ai.example.org/").source, "other");
+  assert.equal(campaignCategories({}, "https://www.google.com/search?udm=50").source, "google");
+  assert.equal(campaignCategories({}, "https://www.bing.com/search").source, "bing");
+});
+
 test("readiness stages remain distinct after a general inquiry and retain ChatGPT attribution", async () => {
   const { win, beacons } = browser();
   win.location = new URL("https://www.digitranshq.com/?utm_source=chatgpt&utm_medium=paid&utm_campaign=digitrust_evidence_assurance");

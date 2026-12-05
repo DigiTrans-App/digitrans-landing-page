@@ -40,6 +40,18 @@ test("only fixed paths, placements, intent and campaign categories leave the bro
   assert.equal(campaignCategories({}, "https://linkedin.com.attacker.example/").source, "other");
 });
 
+test("community visits have their own source while explicit traffic tags take precedence", () => {
+  const forum = "https://community.openai.com/t/fictional-demo";
+  const tags = { utm_source: "openai_community", utm_medium: "referral", utm_campaign: "evidence-assistant" };
+  const tagged = campaignCategories(tags);
+  assert.deepEqual(tagged, { source: "openai_community", medium: "referral", campaign: "evidence-assistant" });
+  assert.equal(normalizePayload({ ...base, ...tagged }).source, "openai_community");
+  assert.deepEqual(campaignCategories({}, forum), { source: "openai_community", medium: "referral", campaign: "none" });
+  assert.equal(campaignCategories({ utm_medium: "social" }, forum).medium, "social");
+  assert.equal(campaignCategories({ utm_source: "chatgpt", utm_medium: "paid" }, forum).source, "chatgpt");
+  assert.equal(campaignCategories({}, "https://community.openai.com.example.org").source, "other");
+});
+
 test("readiness stages remain distinct after a general inquiry and retain ChatGPT attribution", async () => {
   const { win, beacons } = browser();
   win.location = new URL("https://www.digitranshq.com/?utm_source=chatgpt&utm_medium=paid&utm_campaign=digitrust_evidence_assurance");

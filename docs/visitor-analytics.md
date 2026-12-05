@@ -30,6 +30,7 @@ Use campaign names from the fixed list: `aws-cosell`, `readiness-review`, `healt
 
 Examples:
 
+- OpenAI Developer Community: `https://www.digitranshq.com/evidence-assistant/?utm_source=openai_community&utm_medium=referral&utm_campaign=evidence-assistant`
 - AWS seller referral: `https://www.digitranshq.com/?utm_source=aws&utm_medium=referral&utm_campaign=aws-cosell`
 - Miriah's readiness email: `https://www.digitranshq.com/?utm_source=email&utm_medium=email&utm_campaign=readiness-review`
 - LinkedIn outreach: `https://www.digitranshq.com/?utm_source=linkedin&utm_medium=social&utm_campaign=general`

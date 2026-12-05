@@ -86,6 +86,13 @@ test("readiness offer keeps the verified intake contract and makes its scope cle
   assert.deepEqual(requiredFields.sort(), ["company", "consent", "email", "full_name", "workflow_type"]);
 });
 
+test("the Evidence Assistant hero offers a measured paid pilot and a separate ChatGPT demo", () => {
+  const page = readFileSync(new URL("../evidence-assistant/index.html", import.meta.url), "utf8");
+  const hero = page.match(/<section[^>]+aria-labelledby="assistant-title"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.match(hero, /href="https:\/\/chatgpt\.com\/[^"]+"[^>]+data-analytics-event="assistant_directory_clicked"/);
+  assert.match(hero, /href="\/get-started\?intent=enterprise-pilot#intake"[^>]+data-campaign-link[^>]*>Discuss a paid pilot</);
+});
+
 test("OpenAI click references pass only to same-site links without entering campaign storage", () => {
   const stored = new Map();
   const links = ["/readiness-check/", "https://elsewhere.example/", "/pricing/?oppref=existing"].map((href) => ({ href, getAttribute() { return this.href; }, setAttribute(_name, value) { this.href = value; } }));

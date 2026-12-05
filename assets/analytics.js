@@ -1,3 +1,4 @@
+import "./ga4-consent.js";
 import {
   SCHEMA_VERSION, SESSION_IDLE_MS, SESSION_MAX_MS, SESSION_ID,
   BANK_CLAIM_PATH, BANK_RECEIPT_PATH, PATHS, PLACEMENTS, campaignCategories, category,

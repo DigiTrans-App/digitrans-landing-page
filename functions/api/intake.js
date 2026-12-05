@@ -11,6 +11,8 @@ const INTAKE_SENDER = "forms@notify.digitranshq.com";
 const MAX_BODY_BYTES = 8192;
 const AD_RECEIPT_COOKIE = "__Host-digitrust_readiness_conversion";
 const CLEAR_AD_RECEIPT = `${AD_RECEIPT_COOKIE}=; Path=/; Max-Age=0; Secure; SameSite=Lax`;
+const GA_RECEIPT_COOKIE = "__Host-dt_ga4_lead";
+const GA_CONSENT_COOKIE = "__Host-dt_ga4_consent";
 const REGION_PATTERN = /^(?:af|ap|ca|cn|eu|il|me|mx|sa|us)(?:-gov)?-[a-z0-9-]+-\d$/;
 const encoder = new TextEncoder();
 
@@ -373,16 +375,27 @@ async function sendIntakeEmail(
   };
 }
 
-function redirectTo(request, path, headers = {}) {
-  return new Response(null, {
+function cookieValues(request, name) {
+  const prefix = name + "=";
+  return (request.headers.get("Cookie") || "").split(";").map(item => item.trim())
+    .filter(item => item.startsWith(prefix)).map(item => item.slice(prefix.length));
+}
+
+function redirectTo(request, path, adReceipt = CLEAR_AD_RECEIPT, gaReceipt = null) {
+  const response = new Response(null, {
     status: 303,
     headers: {
       Location: new URL(path, request.url).toString(),
       "Cache-Control": "no-store",
-      "Set-Cookie": CLEAR_AD_RECEIPT,
-      ...headers,
+      "Set-Cookie": adReceipt,
     },
   });
+  if (gaReceipt) {
+    response.headers.append("Set-Cookie", `${GA_RECEIPT_COOKIE}=${gaReceipt}; Path=/; Max-Age=120; Secure; SameSite=Lax`);
+  } else if (cookieValues(request, GA_RECEIPT_COOKIE).length) {
+    response.headers.append("Set-Cookie", `${GA_RECEIPT_COOKIE}=; Path=/; Max-Age=0; Secure; SameSite=Lax`);
+  }
+  return response;
 }
 
 function intakeFailureResponse(request, status, form) {
@@ -508,6 +521,7 @@ export async function onRequestPost(context, runtime = {}) {
   }));
 
   let adReceipt = CLEAR_AD_RECEIPT;
+  let gaReceipt = null;
   try {
     let session = null;
     if (intake.measurementScope === "external" && requestMeasurementAllowed(request)) {
@@ -515,9 +529,14 @@ export async function onRequestPost(context, runtime = {}) {
       catch { console.error("INTAKE_MEASUREMENT_SESSION_UNAVAILABLE"); }
     }
     const audience = intake.measurementScope === "internal" ? "internal" : session ? "external" : "unmeasured";
-    if (intake.adMeasurementConsent && intake.intent === "readiness-check" && audience === "external"
-        && !intake.email.toLowerCase().endsWith("@digitranshq.com")) {
-      adReceipt = `${AD_RECEIPT_COOKIE}=${submissionId}.${requestTime.getTime()}; Path=/; Max-Age=120; Secure; SameSite=Lax`;
+    if (audience === "external" && !intake.email.toLowerCase().endsWith("@digitranshq.com")) {
+      if (intake.adMeasurementConsent && intake.intent === "readiness-check") {
+        adReceipt = `${AD_RECEIPT_COOKIE}=${submissionId}.${requestTime.getTime()}; Path=/; Max-Age=120; Secure; SameSite=Lax`;
+      }
+      const choices = cookieValues(request, GA_CONSENT_COOKIE);
+      if (choices.length === 1 && choices[0] === "yes" && new URL(request.url).origin === "https://www.digitranshq.com") {
+        gaReceipt = crypto.randomUUID();
+      }
     }
     recordEvent(context.env && context.env.CONVERSION_EVENTS, {
       event: "lead_submitted",
@@ -532,7 +551,7 @@ export async function onRequestPost(context, runtime = {}) {
     console.error("CONVERSION_ANALYTICS_WRITE_FAILED");
   }
 
-  return redirectTo(request, intake.bankClaim ? BANK_RECEIPT_PATH : "/intake-thank-you/", { "Set-Cookie": adReceipt });
+  return redirectTo(request, intake.bankClaim ? BANK_RECEIPT_PATH : "/intake-thank-you/", adReceipt, gaReceipt);
 }
 
 export {

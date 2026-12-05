@@ -30,7 +30,7 @@
         <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>DigiTrans LLC</span>
         <h1 id="page-title"><span class="gradient-text">Website Privacy Notice</span></h1>
         <p class="lead">This notice explains how DigiTrans LLC handles information collected through DigiTrans and DigiTrust web pages, intake forms, email inquiries, aggregate conversion measurement, campaign attribution, and Stripe-hosted checkout.</p>
-        <p class="sublead"><strong>Effective date:</strong> November 15, 2026 &nbsp; | &nbsp; <strong>Contact:</strong> <a href="mailto:info@digitranshq.com">info@digitranshq.com</a></p>
+        <p class="sublead"><strong>Effective date:</strong> December 5, 2026 &nbsp; | &nbsp; <strong>Contact:</strong> <a href="mailto:info@digitranshq.com">info@digitranshq.com</a></p>
       </div>
     </section>
 
@@ -51,7 +51,8 @@
               <tr><td>Contact and business information</td><td>Name, work email, company, role, and optional phone number.</td><td>Submitted through the intake form, checkout, or email.</td></tr>
               <tr><td>Workflow inquiry information</td><td>High-level use case, requested outcome, timeline, plan interest, and review blockers.</td><td>Submitted through the intake form or email.</td></tr>
               <tr><td>Campaign and referral information</td><td>UTM source, medium, campaign, term, content, referring page, and landing page.</td><td>Captured from the link used to reach the site and included with an intake submission.</td></tr>
-              <tr><td>Technical and aggregate measurement information</td><td>IP address, user agent, request time, pages requested, response status, security logs, and allowlisted funnel events such as a briefing-button click, an Assistant directory click, or form start.</td><td>Processed by hosting, networking, and security providers. Funnel-event payloads use page paths and fixed categories, not form contents or persistent visitor identifiers.</td></tr>
+              <tr><td>Technical and aggregate measurement information</td><td>IP address, user agent, request time, pages requested, response status, security logs, and allowlisted funnel events such as a briefing-button click, an Assistant directory click, or form start.</td><td>Processed by hosting, networking, and security providers. DigiTrans’s aggregate funnel uses fixed categories and page paths. Optional Google Analytics is described below.</td></tr>
+              <tr><td>Optional Google Analytics</td><td>Public page visits, broad referral and campaign categories, and accepted inquiries.</td><td>Collected after you allow Google Analytics. See <a href="#google-analytics">your analytics choices</a> below.</td></tr>
               <tr><td>Transaction information</td><td>Plan, price, billing interval, payment status, customer name, email, business name, and other configured checkout fields.</td><td>Processed through Stripe-hosted checkout. DigiTrans does not receive your full payment card number.</td></tr>
               <tr><td>Communications</td><td>Messages, questions, follow-up information, and support requests.</td><td>Received by email or other agreed business channels.</td></tr>
             </tbody>
@@ -77,6 +78,7 @@
         <ul>
           <li><strong>Cloudflare and other website infrastructure providers</strong> that process hosting, aggregate measurement, and technical and security logs.</li>
           <li><strong>Amazon Web Services</strong> that processes server-side delivery of intake submissions to DigiTrans through Amazon SES.</li>
+          <li><strong>Google</strong> for optional website analytics when you allow it.</li>
           <li><strong>OpenAI</strong> for optional ad conversion measurement when you allow it, as described below.</li>
           <li><strong>Stripe</strong> for payment processing, checkout, subscription management, and transaction records.</li>
           <li><strong>Professional advisers or authorities</strong> when reasonably necessary for legal, security, accounting, or compliance purposes.</li>
@@ -84,10 +86,15 @@
         <p>OpenAI ad measurement is optional and requires a separate choice on the readiness-check form. Leaving it off does not prevent you from submitting a request.</p>
 
         <h2 id="storage">6. Campaign and measurement storage</h2>
-        <p>The website uses browser session storage for campaign parameters and a randomly generated, short-lived measurement identifier. Measurement sessions expire after 30 minutes without recorded activity, after 24 hours at the latest, or when the browser tab's session storage is cleared. This identifier helps us avoid counting repeated clicks as additional interested visitors. It does not recognize you across devices or future browser sessions. We also measure engaged sessions after 15 seconds of focused, visible viewing or a meaningful interaction, such as starting an inquiry.</p>
-        <p>The identifier's hash and fixed campaign categories are held in a separate deduplication store. Records older than 24 hours are removed when the next measurement request is processed; provider backup retention may extend beyond that period. Aggregate analytics receive only event categories, approved page paths, campaign categories, and measurement scope, without the session identifier, its hash, form contents, email addresses, IP addresses, or full referring URLs. An internal-testing exclusion preference can be stored in the browser until removed.</p>
+        <p>Our first-party funnel uses browser session storage for campaign parameters and a randomly generated, short-lived measurement identifier. Measurement sessions expire after 30 minutes without recorded activity, after 24 hours at the latest, or when the browser tab's session storage is cleared. This identifier helps us avoid counting repeated clicks as additional interested visitors. It does not recognize you across devices or future browser sessions. We also measure engaged sessions after 15 seconds of focused, visible viewing or a meaningful interaction, such as starting an inquiry.</p>
+        <p>The identifier's hash and fixed campaign categories are held in a separate deduplication store. Records older than 24 hours are removed when the next measurement request is processed; provider backup retention may extend beyond that period. Our first-party aggregate reports receive only event categories, approved page paths, campaign categories, and measurement scope, without the session identifier, its hash, form contents, email addresses, IP addresses, or full referring URLs. An internal-testing exclusion preference can be stored in the browser until removed.</p>
         <p>The site honors enabled Global Privacy Control and Do Not Track browser signals by disabling browser conversion measurement. We exclude EU-located requests from this session measurement using the country supplied by Cloudflare. Successful intake delivery is measured separately using categorical event data; inquiries without a measured session remain separate from the session funnel. Campaign parameters you provide with an inquiry remain part of that inquiry.</p>
         <p>Cloudflare Turnstile checks inquiry submissions for automated abuse. Its browser check processes technical information under <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>; our server validates the resulting token before sending the inquiry. Passing this check does not establish a visitor's identity. Third-party services such as Stripe may use their own cookies or similar technologies under their own policies.</p>
+
+        <h3 id="google-analytics">Optional Google Analytics</h3>
+        <p>You can allow or decline Google Analytics and still use the site and send an inquiry. We store your choice in this browser for up to 180 days. You can change it using <strong>Analytics choices</strong> in the footer of our public marketing pages. Google Analytics receives no request until you allow it. It stays off when Global Privacy Control, Do Not Track, or our internal testing exclusion is enabled, and for visits from the European Union.</p>
+        <p>If you allow it, Google Analytics can use first-party cookies and receive technical information from your browser, including its IP address. We send a fixed public page path, broad referral and campaign categories, and a signal when we accept an inquiry. For example, we can see that an inquiry came from the OpenAI Developer Community. Form entries, names, email addresses, full referring URLs, evidence, customer workspace activity, and payment status are excluded. Google advertising signals and ad personalization are off.</p>
+        <p>Declining after you previously allowed analytics stops future collection in this browser. The separate OpenAI ad measurement choice is described below. Read <a href="https://policies.google.com/privacy">Google's privacy policy</a> for details about Google's handling of information.</p>
 
         <h3 id="ad-measurement">Optional OpenAI ad measurement</h3>
         <p>If you select the optional ad-measurement checkbox, the OpenAI Pixel may process ad click references, a browser reference, technical request information, and the fact that a readiness-check request was accepted. Its automatic advanced matching detects supported contact information on the form and hashes it in your browser before sending it to OpenAI. We do not include your workflow description, company, or raw form values in our conversion-event payload. See <a href="https://help.openai.com/en/articles/20001409-conversion-measurement">OpenAI's conversion measurement explanation</a> and <a href="https://openai.com/policies/privacy-policy/">privacy policy</a>.</p>
@@ -126,5 +133,6 @@
     </div>
   </footer>
   <script type="module" src="/assets/ad-conversions.js"></script>
+  <script type="module" src="/assets/ga4-consent.js"></script>
 </body>
 </html>

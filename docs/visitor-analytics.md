@@ -60,6 +60,14 @@ GPC and DNT disable browser measurement and are also checked at the endpoint whe
 
 Run `Check-Analytics.bat -Days 30`. Read schema-2 external counts as the new funnel; keep legacy schema-1 totals and unmeasured/internal inquiries separate. New measurement begins at deployment, with no historical backfill. An inquiry without a measured session can be genuine and should still receive follow-up. Review qualified status in the sales process.
 
+### Optional Google Analytics 4
+
+Use the DigiTrans GA4 property to see which public marketing pages and referral sources lead to accepted inquiries among visitors who allow Google Analytics. A visitor can allow or decline collection and change that choice in the footer. The site stores the preference in the browser. An earlier visit, a declined visit, or activity inside ChatGPT or a customer workspace cannot be reconstructed in GA4. An enabled Global Privacy Control, Do Not Track, or internal-testing exclusion takes precedence over consent. EU traffic is excluded.
+
+Page and inquiry events use fixed public paths and approved source, medium, and campaign categories. Keep enhanced measurement, advertising signals, and ad personalization off. Form contents, full URLs with query strings, raw referrers, and evidence are outside the GA4 event schema. The OpenAI ad pixel has its own consent control on the readiness-check form.
+
+For the Developer Community post, filter for its referral source and compare visits with accepted inquiries over the same dates. The inquiry event requires a successful intake and should appear only once for that submission. A click, a failed submission, or a reload of the confirmation page does not qualify. The inbox and private sales record establish whether a prospect qualified or became a paying customer. Keep contact details and payment outcomes there. GA4 counts cover eligible activity after deployment, so they can be lower than the first-party intake count.
+
 ## Readiness-check offer and ChatGPT inquiries
 
 The homepage's primary offer leads to `/readiness-check/`: a complimentary initial review of one or two AI workflows and a short written summary of evidence gaps, review responsibilities, and recommended next steps. Paid implementation, expanded assessment, and software are scoped separately. The form fixes its request type to `readiness-check`, even if a visitor previously explored another engagement.

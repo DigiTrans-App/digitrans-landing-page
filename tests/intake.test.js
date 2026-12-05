@@ -68,6 +68,62 @@ test("ad conversion receipts require an accepted, opted-in, measured readiness i
   }
 });
 
+test("GA4 issues an independent receipt only for verified, accepted external inquiries with analytics consent", async () => {
+  const sessionId = "12345678-1234-4123-8123-123456789abc";
+  const database = testDatabase();
+  await acceptSessionEvent(database, {
+    sessionId, event: "session_started", source: "direct", medium: "none", campaign: "none",
+  }, FIXED_TIME.getTime());
+  const env = { ...SES_ENV, MEASUREMENT_DB: database };
+  const fields = { email: "reviewer@example.org", measurement_scope: "external", measurement_session: sessionId };
+  const consent = "__Host-dt_ga4_consent=yes";
+  const receipt = "__Host-dt_ga4_lead";
+  const success = async () => Response.json({ MessageId: "accepted" });
+  const run = async ({ form = validForm(fields), cookie = consent, headers, cf, runtime, origin } = {}) => {
+    const request = makeRequest(form, { origin, url: origin && new URL("/api/intake", origin), headers: { Cookie: cookie, ...headers } });
+    if (cf) Object.defineProperty(request, "cf", { value: cf });
+    return onRequestPost({ request, env: { ...env, TURNSTILE_HOSTNAMES: new URL(request.url).hostname } }, {
+      fetch: success, verifyFetch: async () => Response.json({ success: true, action: "intake", hostname: new URL(request.url).hostname }),
+      ...runtime,
+    });
+  };
+  const cookies = response => response.headers.getSetCookie();
+  const ga = response => cookies(response).find(value => value.startsWith(receipt + "="));
+  const issued = /^__Host-dt_ga4_lead=([\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}); Path=\/; Max-Age=120; Secure; SameSite=Lax$/;
+  const pilot = await run();
+  assert.match(ga(pilot), issued);
+  assert.equal(pilot.headers.get("Location"), "https://www.digitranshq.com/intake-thank-you/");
+  assert.ok(cookies(pilot).some(value => value.startsWith("__Host-digitrust_readiness_conversion=;")));
+  const bank = await run({ form: bankClaimForm({ ...fields, ad_measurement_consent: "Agreed" }) });
+  assert.equal(bank.headers.get("Location"), "https://www.digitranshq.com/intake-thank-you/bank/");
+  assert.match(ga(bank), issued);
+  const token = ga(bank).match(issued)[1];
+  assert.notEqual(ga(pilot).match(issued)[1], token);
+  assert.ok(cookies(bank).some(value => /^__Host-digitrust_readiness_conversion=[\da-f-]{36}\./.test(value) && !value.includes(token)));
+
+  for (const options of [
+    { cookie: "" }, { cookie: "__Host-dt_ga4_consent=no" },
+    { cookie: "other__Host-dt_ga4_consent=yes" }, { cookie: consent + "; __Host-dt_ga4_consent=no" },
+    { form: validForm({ ...fields, measurement_scope: "internal" }) },
+    { form: validForm({ ...fields, measurement_session: "12345678-abcd-4123-8123-123456789abc" }) },
+    { form: validForm({ ...fields, email: "staff@digitranshq.com" }) },
+    { origin: "https://preview.digitranshq.pages.dev" },
+    { headers: { DNT: "1" } }, { headers: { "Sec-GPC": "1" } }, { cf: { country: "DE" } },
+    { cf: { botManagement: { score: 15 } } },
+  ]) {
+    assert.equal(ga(await run(options)), undefined, JSON.stringify(options));
+  }
+  for (const options of [
+    { form: validForm({ ...fields, website_check: "automated" }) },
+    { form: validForm({ ...fields, company: "" }) },
+    { runtime: { verifyFetch: async () => Response.json({ success: false }) } },
+    { runtime: { fetch: async () => Response.json({}, { status: 403 }) } },
+  ]) {
+    const result = await run({ ...options, cookie: consent + "; " + receipt + "=" + token });
+    assert.equal(ga(result), receipt + "=; Path=/; Max-Age=0; Secure; SameSite=Lax");
+  }
+});
+
 function onRequestPost(context, runtime = {}) {
   return handlePost(context, {
     now: () => FIXED_TIME,
@@ -139,7 +195,7 @@ function validForm(overrides = {}) {
 }
 
 function makeRequest(body, options = {}) {
-  return new Request("https://www.digitranshq.com/api/intake", {
+  return new Request(options.url || "https://www.digitranshq.com/api/intake", {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",

@@ -5,3 +5,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
+/analytics-frame/*
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://www.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com; img-src https://*.google-analytics.com; frame-ancestors https://www.digitranshq.com; base-uri 'none'; form-action 'none'
+  X-Robots-Tag: noindex, nofollow

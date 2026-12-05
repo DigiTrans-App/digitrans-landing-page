@@ -1,0 +1,20 @@
+.dt-ga4-panel {
+  position: fixed;
+  z-index: 99;
+  bottom: 1rem;
+  left: 1rem;
+  max-width: min(28rem, calc(100vw - 2rem));
+  box-sizing: border-box;
+  padding: 1rem 1.15rem;
+  background: #fff;
+  color: #142b45;
+  border: 1px solid #73889a;
+  border-radius: .65rem;
+  box-shadow: 0 .2rem 1rem #102b4533;
+  font: 1rem/1.4 system-ui, sans-serif;
+}
+.dt-ga4-panel[hidden] { display: none; }
+.dt-ga4-panel p { margin: .35rem 0 .75rem; color: inherit; }
+.dt-ga4-panel a { color: #075886; text-decoration: underline; }
+.dt-ga4-panel button { padding: .35rem .9rem; margin-right: .5rem; border: 1px solid #37546c; border-radius: .35rem; background: #fff; color: #142b45; cursor: pointer; font: inherit; }
+.dt-ga4-settings { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

@@ -1,4 +1,4 @@
-import { SESSION_IDLE_MS, SESSION_MAX_MS, SESSION_ID } from "../../assets/measurement-schema.js";
+import { BANK_ENTRY_EVENTS, SESSION_IDLE_MS, SESSION_MAX_MS, SESSION_ID } from "../../assets/measurement-schema.js";
 
 const EU_COUNTRIES = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE".split(" "));
 
@@ -38,7 +38,7 @@ export async function acceptSessionEvent(db, event, now = Date.now()) {
     db.prepare(`UPDATE measurement_sessions SET last_seen = ? WHERE id_hash = ? AND last_seen > ? AND started_at > ?`)
       .bind(now, ...bounds),
     insertEvent("session_started"),
-    insertEvent(event.event),
+    insertEvent(BANK_ENTRY_EVENTS.includes(event.event) ? `${event.event}:${event.placement}` : event.event),
     db.prepare(`SELECT source, medium, campaign FROM measurement_sessions WHERE id_hash IN (${active})`).bind(...bounds),
   ]);
   const attribution = result[5].results[0];

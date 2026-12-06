@@ -90,6 +90,36 @@ test("readiness stages remain distinct after a general inquiry and retain ChatGP
   assert.equal(fields.measurement_session.value, payloads[0].session_id);
 });
 
+test("bank entry views and starts retain the original campaign and deduplicate each referring link", async () => {
+  const { win, beacons } = browser();
+  const { env, points } = environment();
+  const formListeners = new Map();
+  const form = { addEventListener: (name, callback) => formListeners.set(name, callback) };
+  const doc = { visibilityState: "visible", addEventListener() {},
+    getElementById: (id) => id === "digitrust-intake" ? form : null };
+  setupConversionAnalytics(win, doc);
+  for (const path of [
+    "/readiness-check/?entry=homepage_example", "/readiness-check/bank/?entry=private",
+    "/readiness-check/bank/?entry=homepage_example", "/readiness-check/bank/?entry=homepage_example",
+    "/readiness-check/bank/?entry=financial_services",
+  ]) {
+    win.location = new URL(path, win.location);
+    setupConversionAnalytics(win, doc);
+    formListeners.get("input")({ isTrusted: true, target: { id: "vendor_claim", matches: () => true } });
+  }
+  for (const { body } of beacons) {
+    const payload = JSON.parse(await body.text());
+    assert.equal((await onRequestPost({ request: request(payload), env }, { now: () => NOW })).status, 204);
+  }
+  const stages = points.filter(({ blobs }) => blobs[0].startsWith("bank_form_"));
+  assert.deepEqual(stages.map(({ blobs }) => [blobs[0], blobs[2]]), [
+    ["bank_form_viewed", "homepage_example"], ["bank_form_started", "homepage_example"],
+    ["bank_form_viewed", "financial_services"], ["bank_form_started", "financial_services"],
+  ]);
+  for (const { blobs } of stages) assert.deepEqual(blobs.slice(5), ["aws", "email", "aws-cosell", "external"]);
+  assert.equal(normalizePayload({ ...base, event: "bank_form_started", placement: "homepage_example" }), null);
+});
+
 test("a direct thank-you view never becomes a submitted inquiry", async () => {
   const { win, beacons } = browser();
   win.location = new URL("https://www.digitranshq.com/intake-thank-you/");

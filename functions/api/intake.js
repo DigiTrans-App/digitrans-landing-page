@@ -1,5 +1,5 @@
 import { recordEvent } from "./events.js";
-import { BANK_CLAIM_PATH, BANK_RECEIPT_PATH, BANK_REVIEWER_CAMPAIGN, campaignCategories, SESSION_ID } from "../../assets/measurement-schema.js";
+import { BANK_CLAIM_PATH, BANK_RECEIPT_PATH, BANK_REVIEWER_CAMPAIGN, bankEntryFromUrl, campaignCategories, SESSION_ID } from "../../assets/measurement-schema.js";
 import { readSession, requestMeasurementAllowed } from "../_lib/measurement.js";
 import { turnstileConfigured, verifyTurnstile } from "../_lib/turnstile.js";
 
@@ -405,6 +405,8 @@ function intakeFailureResponse(request, status, form) {
   let path = readiness ? "/readiness-check/" : "/get-started";
   if (readiness && form.get("form_variant") === "bank-claim") {
     path = BANK_CLAIM_PATH;
+    const entry = bankEntryFromUrl(form.get("landing_page"), new URL(request.url).origin);
+    if (entry) params.set("entry", entry);
     if (form.get("utm_campaign")?.trim().toLowerCase() === BANK_REVIEWER_CAMPAIGN) {
       params.set("utm_campaign", BANK_REVIEWER_CAMPAIGN);
       if (form.get("utm_source") === "chatgpt") params.set("utm_source", "chatgpt");
@@ -542,6 +544,8 @@ export async function onRequestPost(context, runtime = {}) {
       event: "lead_submitted",
       page: "/intake-thank-you/",
       placement: "aws_ses_intake",
+      bankEntry: audience === "external" && intake.bankClaim
+        ? bankEntryFromUrl(intake.attribution.landing_page, new URL(request.url).origin) : null,
       intent: intake.intent,
       schemaVersion: "2",
       ...(session || campaignCategories(intake.attribution)),

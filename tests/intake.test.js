@@ -654,6 +654,36 @@ test("an accepted opted-in bank form uses the existing measured readiness receip
   assert.deepEqual(points.map((point) => point.blobs.slice(5)), [["chatgpt", "paid", "bank_reviewer_pilot", "external"]]);
 });
 
+test("only accepted, measured bank requests carry an allowlisted referring link", async () => {
+  const sessionId = crypto.randomUUID();
+  const db = testDatabase();
+  await acceptSessionEvent(db, { sessionId, event: "session_started", source: "aws",
+    medium: "referral", campaign: "aws-cosell" }, FIXED_TIME.getTime());
+  const origin = "https://www.digitranshq.com";
+  for (const [landing, expected] of [
+    [origin + "/readiness-check/bank/?entry=homepage_example", "homepage_example"],
+    [origin + "/readiness-check/bank/?entry=financial_services", "financial_services"],
+    [origin + "/readiness-check/?entry=homepage_example", undefined],
+    ["https://example.org/readiness-check/bank/?entry=homepage_example", undefined],
+    [origin + "/readiness-check/bank/?entry=private", undefined],
+    [origin + "/readiness-check/bank/?entry=homepage_example&entry=financial_services", undefined],
+  ]) {
+    const points = [];
+    const submitted = bankClaimForm({ landing_page: landing, measurement_session: sessionId, measurement_scope: "external" });
+    const env = { ...SES_ENV, MEASUREMENT_DB: db, CONVERSION_EVENTS: { writeDataPoint: point => points.push(point) } };
+    const response = await onRequestPost({ request: makeRequest(submitted), env },
+      { fetch: async () => Response.json({ MessageId: "simulated-acceptance" }) });
+    assert.equal(response.status, 303);
+    assert.equal(points.length, 1);
+    assert.equal(points[0].blobs[0], "lead_submitted");
+    assert.equal(points[0].blobs[9], expected);
+    submitted.delete("vendor_claim");
+    const retry = await onRequestPost({ request: makeRequest(submitted), env });
+    assert.equal(new URL(retry.headers.get("Location")).searchParams.get("entry"), expected || null);
+    assert.equal(points.length, 1);
+  }
+});
+
 test("bank review requires a claim and validates the optional date and purpose", () => {
   for (const fields of [{ vendor_claim: "  " }, { vendor_claim: "a".repeat(1201) }, { decision_date: "2027-02-29" },
     { decision_date: "2026-13-04" }, { decision_date: "December" }, { intent: "quickstart" },

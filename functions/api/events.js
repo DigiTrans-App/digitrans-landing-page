@@ -1,7 +1,8 @@
-import { SCHEMA_VERSION, SESSION_ID, SOURCES, MEDIUMS, CAMPAIGNS, PATHS, PLACEMENTS } from "../../assets/measurement-schema.js";
+import { BANK_ENTRIES, BANK_ENTRY_EVENTS, SCHEMA_VERSION, SESSION_ID, SOURCES, MEDIUMS, CAMPAIGNS, PATHS, PLACEMENTS } from "../../assets/measurement-schema.js";
 import { acceptSessionEvent, requestMeasurementAllowed } from "../_lib/measurement.js";
 
 const ALLOWED_EVENTS = new Set([
+  ...BANK_ENTRY_EVENTS,
   "session_started",
   "engaged_session",
   "assistant_directory_clicked",
@@ -54,6 +55,8 @@ function normalizePayload(value) {
   if (!ALLOWED_EVENTS.has(value.event)) return null;
   if (value.schema_version !== SCHEMA_VERSION) return null;
   if (!PATHS.includes(value.page) || !PLACEMENTS.includes(value.placement)) return null;
+  if (BANK_ENTRY_EVENTS.includes(value.event)
+      && (value.page !== "/readiness-check/" || value.intent !== "readiness-check" || !BANK_ENTRIES.includes(value.placement))) return null;
   if (typeof value.intent !== "string" || !ALLOWED_INTENTS.has(value.intent)) return null;
   if (typeof value.session_id !== "string" || !SESSION_ID.test(value.session_id)) return null;
   if (!SOURCES.includes(value.source) || !MEDIUMS.includes(value.medium) || !CAMPAIGNS.includes(value.campaign)) return null;
@@ -89,7 +92,7 @@ function recordEvent(dataset, event) {
   dataset.writeDataPoint({
     blobs: [event.event, event.page, event.placement, event.intent, event.schemaVersion,
       event.source || "direct_or_unknown", event.medium || "unknown", event.campaign || "none",
-      event.audience || "unmeasured"],
+      event.audience || "unmeasured", ...(event.bankEntry ? [event.bankEntry] : [])],
     doubles: [1],
     indexes: [crypto.randomUUID()],
   });

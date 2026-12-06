@@ -93,3 +93,9 @@ For the US$50 test, compare Ads Manager's actual spend and clicks with these fir
 Validation uses local simulated Turnstile and SES responses plus the isolated preview. Production verification uses GET health checks and opt-out browsing, not synthetic lead submissions. A live mailbox receipt and real visitor attribution require a genuine or explicitly authorized test inquiry.
 
 If rollback is needed, revert the PR and redeploy the prior application commit. Retain the new bindings and secrets until the rollback is verified; the old application ignores them. Do not delete datasets or rewrite historical events. The full pre-update Pages configuration should be compared by non-secret metadata, never by exposing encrypted values.
+
+## Bank review links on the homepage and Financial Services page
+
+The production report groups visits to the bank claim form by the link that opened it. The fixed `entry` values are `homepage_example` and `financial_services`. The form sends the existing campaign categories unchanged. A visitor who shares a tagged link also shares its entry label.
+
+For each entry, `bank_form_viewed` counts measured sessions that displayed the form and `bank_form_started` counts measured sessions that interacted with a field. A session counts once per stage for each entry it uses. `lead_submitted` counts deliveries accepted after spam verification; the same aggregate event carries the entry in blob10 for measured external bank submissions. Untagged links continue to contribute to the existing readiness totals. Do not add entry-specific submissions to overall submissions.

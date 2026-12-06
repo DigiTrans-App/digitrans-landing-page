@@ -8,8 +8,22 @@ export const MEDIUMS = ["unknown", "paid", "social", "email", "referral", "organ
 export const BANK_REVIEWER_CAMPAIGN = "bank_reviewer_pilot";
 export const BANK_CLAIM_PATH = "/readiness-check/bank/";
 export const BANK_RECEIPT_PATH = "/intake-thank-you/bank/";
+export const BANK_ENTRIES = ["homepage_example", "financial_services"];
+export const BANK_ENTRY_EVENTS = ["bank_form_viewed", "bank_form_started"];
+
+export function bankEntryFromUrl(value, origin) {
+  try {
+    const url = new URL(value);
+    if (url.origin !== origin || url.pathname !== BANK_CLAIM_PATH) return null;
+    const entries = url.searchParams.getAll("entry");
+    return entries.length === 1 && BANK_ENTRIES.includes(entries[0]) ? entries[0] : null;
+  } catch {
+    return null;
+  }
+}
+
 export const CAMPAIGNS = ["none", "digitrust_evidence_assurance", BANK_REVIEWER_CAMPAIGN, "aws-cosell", "readiness-review", "healthcare", "financial-services", "evidence-assistant", "general", "other"];
-export const PLACEMENTS = ["unknown", "page", "navigation", "hero", "pilot_summary", "pilot", "closing", "marketplace", "industry", "assistant_guide", "synthetic_demo", "assistant_news", "content", "homepage_assistant", "decision_review", "intake_form", "aws_ses_intake"];
+export const PLACEMENTS = [...BANK_ENTRIES, "unknown", "page", "navigation", "hero", "pilot_summary", "pilot", "closing", "marketplace", "industry", "assistant_guide", "synthetic_demo", "assistant_news", "content", "homepage_assistant", "decision_review", "intake_form", "aws_ses_intake"];
 export const PATHS = ["/", "/readiness-check/", "/get-started", "/pricing/", "/healthcare/", "/financial-services/", "/aws-marketplace/", "/reference-architecture/", "/evidence-assistant/", "/privacy/", "/privacy/digitrust-evidence-assistant/", "/terms/", "/intake-thank-you/", "/thank-you/", "/news/aws-validated-software-path/", "/news/digitrust-evidence-assistant-chatgpt/"];
 
 export function category(value, allowed, fallback) {

@@ -1,10 +1,11 @@
 import "./ga4-consent.js";
 import {
   SCHEMA_VERSION, SESSION_IDLE_MS, SESSION_MAX_MS, SESSION_ID,
-  BANK_CLAIM_PATH, BANK_RECEIPT_PATH, PATHS, PLACEMENTS, campaignCategories, category,
+  BANK_CLAIM_PATH, BANK_RECEIPT_PATH, BANK_ENTRY_EVENTS, bankEntryFromUrl, PATHS, PLACEMENTS, campaignCategories, category,
 } from "./measurement-schema.js";
 
 const EVENT_NAMES = Object.freeze([
+  ...BANK_ENTRY_EVENTS,
   "session_started",
   "engaged_session",
   "assistant_directory_clicked",
@@ -220,12 +221,15 @@ function setupConversionAnalytics(browserWindow = window, browserDocument = docu
   const track = createTracker({ window: browserWindow, document: browserDocument });
   const page = normalizePath(browserWindow.location.pathname);
   const pageProperties = { page, placement: "page", intent: getPageIntent(browserWindow) };
+  const bankEntry = bankEntryFromUrl(browserWindow.location.href, browserWindow.location.origin);
+  const bankProperties = { ...pageProperties, placement: bankEntry };
   let started = false;
   const start = () => {
     if (!started && browserDocument.visibilityState !== "hidden") {
       started = true;
       track("session_started", pageProperties);
       if (page === "/readiness-check/") track("readiness_check_viewed", pageProperties);
+      if (bankEntry) track("bank_form_viewed", bankProperties);
     }
   };
   start();
@@ -287,6 +291,7 @@ function setupConversionAnalytics(browserWindow = window, browserDocument = docu
       if (!field.matches("input:not([type='hidden']), select, textarea")) return;
       if (field.id === "website_check") return;
       intakeStarted = true;
+      if (bankEntry) track("bank_form_started", bankProperties);
       engage();
       track("intake_started", { page, placement: "intake_form", intent: getPageIntent(browserWindow) });
       if (page === "/readiness-check/") track("readiness_intake_started", { page, placement: "intake_form", intent: "readiness-check" });

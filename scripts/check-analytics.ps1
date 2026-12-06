@@ -91,11 +91,12 @@ SELECT
   blob7 AS medium,
   blob8 AS campaign,
   blob9 AS audience,
+  blob10 AS bank_entry,
   SUM(_sample_interval * double1) AS events,
   MAX(timestamp) AS last_seen
 FROM $targetDataset
 WHERE timestamp > NOW() - INTERVAL '$LookbackDays' DAY
-GROUP BY event_name, page_path, placement, intent, schema_version, source, medium, campaign, audience
+GROUP BY event_name, page_path, placement, intent, schema_version, source, medium, campaign, audience, bank_entry
 ORDER BY events DESC, last_seen DESC
 "@
 }
@@ -321,6 +322,17 @@ try {
             $unmeasured = ($rows | Where-Object { $_.schema_version -eq "2" -and $_.audience -eq "unmeasured" -and $_.event_name -eq "lead_submitted" } | Measure-Object -Property events -Sum).Sum
             if ($null -eq $unmeasured) { $unmeasured = 0 }
             Write-Host ("Accepted inquiries without a measured session (separate): {0}" -f $unmeasured)
+            foreach ($entry in @("homepage_example", "financial_services")) {
+                Write-Host ("Bank claim review requests through {0}" -f $entry) -ForegroundColor Cyan
+                foreach ($stage in @("bank_form_viewed", "bank_form_started", "lead_submitted")) {
+                    $count = ($funnel | Where-Object {
+                        $_.event_name -eq $stage -and
+                        (($_.placement -eq $entry) -or ($stage -eq "lead_submitted" -and $_.bank_entry -eq $entry))
+                    } | Measure-Object -Property events -Sum).Sum
+                    if ($null -eq $count) { $count = 0 }
+                    Write-Host ("  {0}: {1}" -f $stage, $count)
+                }
+            }
             foreach ($campaignName in @("digitrust_evidence_assurance", "bank_reviewer_pilot")) {
                 Write-Host ("ChatGPT ad readiness check for {0} (schema 2, external traffic only)" -f $campaignName) -ForegroundColor Cyan
                 $campaignRows = @($funnel | Where-Object {

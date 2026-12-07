@@ -322,7 +322,7 @@ try {
             $unmeasured = ($rows | Where-Object { $_.schema_version -eq "2" -and $_.audience -eq "unmeasured" -and $_.event_name -eq "lead_submitted" } | Measure-Object -Property events -Sum).Sum
             if ($null -eq $unmeasured) { $unmeasured = 0 }
             Write-Host ("Accepted inquiries without a measured session (separate): {0}" -f $unmeasured)
-            foreach ($entry in @("homepage_example", "financial_services")) {
+            foreach ($entry in @("homepage_example", "financial_services", "other_bank_form")) {
                 Write-Host ("Bank claim review requests through {0}" -f $entry) -ForegroundColor Cyan
                 foreach ($stage in @("bank_form_viewed", "bank_form_started", "lead_submitted")) {
                     $count = ($funnel | Where-Object {

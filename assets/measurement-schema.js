@@ -9,7 +9,9 @@ export const BANK_REVIEWER_CAMPAIGN = "bank_reviewer_pilot";
 export const BANK_CLAIM_PATH = "/readiness-check/bank/";
 export const BANK_RECEIPT_PATH = "/intake-thank-you/bank/";
 export const BANK_ENTRIES = ["homepage_example", "financial_services"];
+export const BANK_OTHER_ENTRY = "other_bank_form";
 export const BANK_ENTRY_EVENTS = ["bank_form_viewed", "bank_form_started"];
+export const BANK_FORM_PLACEMENTS = [...BANK_ENTRIES, BANK_OTHER_ENTRY];
 
 export function bankEntryFromUrl(value, origin) {
   try {
@@ -23,8 +25,10 @@ export function bankEntryFromUrl(value, origin) {
 }
 
 export const CAMPAIGNS = ["none", "digitrust_evidence_assurance", BANK_REVIEWER_CAMPAIGN, "aws-cosell", "readiness-review", "healthcare", "financial-services", "evidence-assistant", "general", "other"];
-export const PLACEMENTS = [...BANK_ENTRIES, "unknown", "page", "navigation", "hero", "pilot_summary", "pilot", "closing", "marketplace", "industry", "assistant_guide", "synthetic_demo", "assistant_news", "content", "homepage_assistant", "decision_review", "intake_form", "aws_ses_intake"];
+export const PLACEMENTS = [...BANK_FORM_PLACEMENTS, "unknown", "page", "navigation", "hero", "pilot_summary", "pilot", "closing", "marketplace", "industry", "assistant_guide", "synthetic_demo", "assistant_news", "content", "homepage_assistant", "decision_review", "intake_form", "aws_ses_intake"];
 export const PATHS = ["/", "/readiness-check/", "/get-started", "/pricing/", "/healthcare/", "/financial-services/", "/aws-marketplace/", "/reference-architecture/", "/evidence-assistant/", "/privacy/", "/privacy/digitrust-evidence-assistant/", "/terms/", "/intake-thank-you/", "/thank-you/", "/news/aws-validated-software-path/", "/news/digitrust-evidence-assistant-chatgpt/"];
+export const GA_PUBLIC_PATHS = [...PATHS, BANK_CLAIM_PATH, BANK_RECEIPT_PATH];
+export const INQUIRY_RECEIPT_PATHS = ["/intake-thank-you/", BANK_RECEIPT_PATH];
 
 export function category(value, allowed, fallback) {
   const normalized = typeof value === "string" ? value.toLowerCase().trim() : "";

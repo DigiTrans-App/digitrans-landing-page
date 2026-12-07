@@ -1,7 +1,7 @@
 import "./ga4-consent.js";
 import {
   SCHEMA_VERSION, SESSION_IDLE_MS, SESSION_MAX_MS, SESSION_ID,
-  BANK_CLAIM_PATH, BANK_RECEIPT_PATH, BANK_ENTRY_EVENTS, bankEntryFromUrl, PATHS, PLACEMENTS, campaignCategories, category,
+  BANK_CLAIM_PATH, BANK_RECEIPT_PATH, BANK_ENTRY_EVENTS, BANK_OTHER_ENTRY, bankEntryFromUrl, PATHS, PLACEMENTS, campaignCategories, category,
 } from "./measurement-schema.js";
 
 const EVENT_NAMES = Object.freeze([
@@ -221,7 +221,10 @@ function setupConversionAnalytics(browserWindow = window, browserDocument = docu
   const track = createTracker({ window: browserWindow, document: browserDocument });
   const page = normalizePath(browserWindow.location.pathname);
   const pageProperties = { page, placement: "page", intent: getPageIntent(browserWindow) };
-  const bankEntry = bankEntryFromUrl(browserWindow.location.href, browserWindow.location.origin);
+  const form = browserDocument.getElementById("digitrust-intake");
+  const bankEntry = form?.elements?.namedItem("form_variant")?.value === "bank-claim"
+    ? bankEntryFromUrl(browserWindow.location.href, browserWindow.location.origin) || BANK_OTHER_ENTRY
+    : null;
   const bankProperties = { ...pageProperties, placement: bankEntry };
   let started = false;
   const start = () => {
@@ -281,7 +284,6 @@ function setupConversionAnalytics(browserWindow = window, browserDocument = docu
     }
   });
 
-  const form = browserDocument.getElementById("digitrust-intake");
   if (form) {
     let intakeStarted = false;
     const recordStart = (event) => {

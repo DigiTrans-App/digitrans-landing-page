@@ -1,14 +1,14 @@
-import { PATHS, SOURCES, MEDIUMS, CAMPAIGNS } from "./measurement-schema.js";
+import { GA_PUBLIC_PATHS, INQUIRY_RECEIPT_PATHS, SOURCES, MEDIUMS, CAMPAIGNS } from "./measurement-schema.js";
 
 export const ORIGIN = "https://www.digitranshq.com";
 const FRAME_ORIGIN = "https://digitranshq.com";
 export const TAG = "G-ECV633X97Y";
 
 export function validView(view) {
-  return view?.type === "digitrans-marketing-view" && PATHS.includes(view.page)
+  return view?.type === "digitrans-marketing-view" && GA_PUBLIC_PATHS.includes(view.page)
     && SOURCES.includes(view.source) && MEDIUMS.includes(view.medium)
     && CAMPAIGNS.includes(view.campaign) && typeof view.lead === "boolean"
-    && (!view.lead || view.page === "/intake-thank-you/");
+    && (!view.lead || INQUIRY_RECEIPT_PATHS.includes(view.page));
 }
 
 // The Google tag runs in an empty document with a fixed address and no referrer.

@@ -1,5 +1,5 @@
 import { recordEvent } from "./events.js";
-import { BANK_CLAIM_PATH, BANK_RECEIPT_PATH, BANK_REVIEWER_CAMPAIGN, bankEntryFromUrl, campaignCategories, SESSION_ID } from "../../assets/measurement-schema.js";
+import { BANK_CLAIM_PATH, BANK_RECEIPT_PATH, BANK_REVIEWER_CAMPAIGN, BANK_OTHER_ENTRY, bankEntryFromUrl, campaignCategories, SESSION_ID } from "../../assets/measurement-schema.js";
 import { readSession, requestMeasurementAllowed } from "../_lib/measurement.js";
 import { turnstileConfigured, verifyTurnstile } from "../_lib/turnstile.js";
 
@@ -545,7 +545,7 @@ export async function onRequestPost(context, runtime = {}) {
       page: "/intake-thank-you/",
       placement: "aws_ses_intake",
       bankEntry: audience === "external" && intake.bankClaim
-        ? bankEntryFromUrl(intake.attribution.landing_page, new URL(request.url).origin) : null,
+        ? bankEntryFromUrl(intake.attribution.landing_page, new URL(request.url).origin) || BANK_OTHER_ENTRY : null,
       intent: intake.intent,
       schemaVersion: "2",
       ...(session || campaignCategories(intake.attribution)),

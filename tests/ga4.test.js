@@ -9,6 +9,8 @@ const consent = "__Host-dt_ga4_consent";
 const token = "01ad3e8b-57ce-4c25-b671-932efaa65de7";
 const secret = "private-company-and-person";
 const thankYou = "/intake-thank-you/";
+const bankForm = "/readiness-check/bank/";
+const bankReceipt = "/intake-thank-you/bank/";
 const view = { type: "digitrans-marketing-view", page: thankYou,
   source: "openai_community", medium: "referral", campaign: "none", lead: false };
 
@@ -56,11 +58,13 @@ function browser(path = "/") {
 test("only canonical public pages and fixed attribution categories reach the frame", () => {
   for (const [path, expected] of [
     ["/get-started.html?email=" + secret + "#private", "/get-started"],
-    ["/readiness-check/bank/", "/readiness-check/"], ["/intake-thank-you/bank/", thankYou],
+    [bankForm, bankForm], [bankReceipt, bankReceipt], ["/readiness-check/", "/readiness-check/"],
     ["/pricing/index.html", "/pricing/"], ["/workspace/" + secret, null], ["/evidence/" + secret, null],
     ["/api/intake", null], ["/analytics-frame/", null], ["https://preview.example/pricing/", null],
     ["https://app.digitranshq.com/", null],
   ]) assert.equal(publicPath(new URL(path, ORIGIN)), expected, path);
+  assert.equal(publicPath(new URL("/readiness-check/?utm_campaign=bank_reviewer_pilot", ORIGIN), ORIGIN + bankForm), bankForm);
+  assert.equal(publicPath(new URL("/readiness-check/", ORIGIN), "https://example.org" + bankForm), "/readiness-check/");
   const { win } = browser("/?name=" + secret + "&utm_source=" + secret + "&utm_medium=" + secret + "&utm_campaign=" + secret);
   win.document.referrer = "https://community.openai.com/t/" + secret;
   assert.deepEqual(attribution(win), { source: "other", medium: "other", campaign: "other" });
@@ -147,9 +151,9 @@ test("receipt pages send one lead only when the accepted-inquiry receipt can be 
     return b.messages.at(-1);
   }
   const first = await visit();
-  assert.deepEqual(first, { payload: { ...view, lead: true }, origin: frameOrigin });
+  assert.deepEqual(first, { payload: { ...view, page: bankReceipt, lead: true }, origin: frameOrigin });
   assert.equal(b.cookies.has(receipt), false);
-  assert.deepEqual(await visit(), { payload: view, origin: frameOrigin });
+  assert.deepEqual(await visit(), { payload: { ...view, page: bankReceipt }, origin: frameOrigin });
   b.cookies.set(receipt, secret);
   assert.equal((await visit()).payload.lead, false);
   b.cookies.set(receipt, token);
@@ -192,4 +196,8 @@ test("the Google tag receives only allowlisted events and parameters with advert
   assert.equal(scripts[0].referrerPolicy, "no-referrer");
   assert.equal(publish(win, view), true);
   assert.deepEqual(win.dataLayer.filter(args => args[0] === "event").map(args => args[1]), ["page_view"]);
+  assert.equal(publish(win, { ...view, page: bankForm, lead: true }), false);
+  assert.equal(publish(win, { ...view, page: bankReceipt, lead: true }), true);
+  assert.deepEqual(win.dataLayer.filter(args => args[0] === "event").map(args => [args[1], args[2].page_location]),
+    [["page_view", ORIGIN + bankReceipt], ["generate_lead", ORIGIN + bankReceipt]]);
 });

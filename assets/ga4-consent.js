@@ -1,4 +1,4 @@
-import { BANK_CLAIM_PATH, BANK_RECEIPT_PATH, PATHS, SOURCES, MEDIUMS, CAMPAIGNS,
+import { BANK_CLAIM_PATH, GA_PUBLIC_PATHS, INQUIRY_RECEIPT_PATHS, SOURCES, MEDIUMS, CAMPAIGNS,
   SESSION_ID, SESSION_IDLE_MS, SESSION_MAX_MS, campaignCategories, category } from "./measurement-schema.js";
 
 const ORIGIN = "https://www.digitranshq.com";
@@ -7,13 +7,13 @@ const CHOICE = "__Host-dt_ga4_consent";
 const RECEIPT = "__Host-dt_ga4_lead";
 const SIGNAL = "digitrust_ga4_choice_changed";
 
-export function publicPath(location) {
+export function publicPath(location, canonicalHref) {
   if (location.origin !== ORIGIN) return null;
   const path = location.pathname.replace(/\/index\.html$/, "/");
+  // Paid pilot visits keep the ad URL while serving the bank form.
+  if (path === "/readiness-check/" && canonicalHref === ORIGIN + BANK_CLAIM_PATH) return BANK_CLAIM_PATH;
   if (path === "/get-started.html" || path === "/get-started/") return "/get-started";
-  if (path === BANK_RECEIPT_PATH) return "/intake-thank-you/";
-  if (path === BANK_CLAIM_PATH) return "/readiness-check/";
-  return PATHS.includes(path) ? path : null;
+  return GA_PUBLIC_PATHS.includes(path) ? path : null;
 }
 
 function cookie(doc, name) {
@@ -47,7 +47,7 @@ export function attribution(win, now = Date.now()) {
 }
 
 export function consumeReceipt(doc, page) {
-  if (page !== "/intake-thank-you/" || !SESSION_ID.test(cookie(doc, RECEIPT) || "")) return false;
+  if (!INQUIRY_RECEIPT_PATHS.includes(page) || !SESSION_ID.test(cookie(doc, RECEIPT) || "")) return false;
   store(doc, RECEIPT, "", 0);
   return !cookie(doc, RECEIPT);
 }
@@ -91,7 +91,7 @@ export function controller(win, page) {
           frame.contentWindow.postMessage({ type: "digitrans-marketing-view", page, ...attribution(win),
             lead: consumeReceipt(doc, page) }, FRAME_ORIGIN);
         };
-        if (page === "/intake-thank-you/" && win.navigator.locks) {
+        if (INQUIRY_RECEIPT_PATHS.includes(page) && win.navigator.locks) {
           win.navigator.locks.request("digitrans-ga4-receipt", deliver).catch(() => {});
         } else deliver();
       }, { once: true });
@@ -119,7 +119,7 @@ export function controller(win, page) {
 
 function setup(win) {
   const doc = win.document;
-  const page = publicPath(win.location);
+  const page = publicPath(win.location, doc.querySelector('link[rel="canonical"]')?.href);
   const footer = doc.querySelector("footer");
   if (!page || !footer) return;
   const manager = controller(win, page);

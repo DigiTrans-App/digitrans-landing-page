@@ -48,6 +48,9 @@ test("the bank form and receipt use the existing readiness and conversion script
   assert.match(page, /name="utm_campaign" id="utm_campaign" value=""/);
   assert.doesNotMatch(page, /name="(?:workflow_type|business_goal)"/);
   assert.match(page, /A fictional review/);
+  assert.match(page, /href="#example">See what a written review looks like/);
+  assert.ok(page.indexOf('id="example"') < page.indexOf('<form '));
+  assert.match(page, /What evidence would you put in the renewal file\?/);
   assert.match(page, /Request my written claim review/);
   assert.match(page, /\/assets\/intake-verification\.js/);
   const receipt = read("intake-thank-you/bank/index.html");

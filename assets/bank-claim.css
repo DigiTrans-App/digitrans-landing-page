@@ -11,7 +11,10 @@
 .bank-intro { max-width: 76ch; margin-bottom: 30px; }
 .bank-page h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.55rem); line-height: 1.08; letter-spacing: -0.048em; }
 .bank-intro p, .bank-receipt p { margin: 16px 0 0; color: #425466; font-size: 1.1rem; line-height: 1.6; }
-.bank-layout { display: grid; gap: clamp(20px, 3vw, 36px); grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
+.bank-layout { display: grid; gap: clamp(24px, 4vw, 44px); }
+.bank-layout > #intake { width: 100%; max-width: 800px; }
+.bank-layout > #intake > h2 { margin: 0; }
+.bank-layout > #intake > p { max-width: 72ch; margin: 8px 0 18px; color: #425466; line-height: 1.55; }
 .bank-form, .bank-example { border-radius: 18px; border: 1px solid var(--line); }
 .bank-form { padding: clamp(18px, 3vw, 32px); background: #fff; }
 .bank-form .field { min-width: 0; }
@@ -28,19 +31,18 @@
 .bank-submit { margin-top: 12px; }
 .bank-example { background: #edf4ff; padding: clamp(20px, 3vw, 30px); }
 .bank-example h2 { margin: 0 0 22px; }
-.bank-example dl { margin: 0; }
+.bank-example dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; }
 .bank-example dt { font-size: .85rem; font-weight: 700; color: #284e81; }
-.bank-example dd { margin: 4px 0 18px; line-height: 1.5; }
+.bank-example dd { margin: 6px 0 0; line-height: 1.5; }
 .bank-example .sample-claim { font-size: 1.18rem; font-weight: 600; }
-.bank-example p { margin: 0 0 12px; padding-top: 14px; border-top: 1px solid #c3d5ed; }
-.bank-example > a, .bank-footer { font-size: .875rem; }
+.bank-footer { font-size: .875rem; }
 .bank-footer { border-top: 1px solid var(--line); color: #495d71; }
 .bank-footer > div { min-height: 74px; flex-wrap: wrap; padding-block: 16px; }
 .bank-footer span:first-child { margin-right: auto; }
 .bank-receipt { max-width: 720px; }
 .bank-receipt > a { display: inline-block; margin-top: 22px; }
 @media (max-width: 760px) {
-  .bank-layout { grid-template-columns: 1fr; }
+  .bank-example dl { grid-template-columns: 1fr; gap: 14px; }
   .bank-wrap { width: min(100% - 32px, 680px); }
   .bank-nav { min-height: 60px; }
   .bank-intro { margin-bottom: 22px; }

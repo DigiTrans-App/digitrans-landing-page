@@ -1,4 +1,4 @@
-import { BANK_ENTRIES, BANK_ENTRY_EVENTS, SCHEMA_VERSION, SESSION_ID, SOURCES, MEDIUMS, CAMPAIGNS, PATHS, PLACEMENTS } from "../../assets/measurement-schema.js";
+import { BANK_FORM_PLACEMENTS, BANK_ENTRY_EVENTS, SCHEMA_VERSION, SESSION_ID, SOURCES, MEDIUMS, CAMPAIGNS, PATHS, PLACEMENTS } from "../../assets/measurement-schema.js";
 import { acceptSessionEvent, requestMeasurementAllowed } from "../_lib/measurement.js";
 
 const ALLOWED_EVENTS = new Set([
@@ -56,7 +56,7 @@ function normalizePayload(value) {
   if (value.schema_version !== SCHEMA_VERSION) return null;
   if (!PATHS.includes(value.page) || !PLACEMENTS.includes(value.placement)) return null;
   if (BANK_ENTRY_EVENTS.includes(value.event)
-      && (value.page !== "/readiness-check/" || value.intent !== "readiness-check" || !BANK_ENTRIES.includes(value.placement))) return null;
+      && (value.page !== "/readiness-check/" || value.intent !== "readiness-check" || !BANK_FORM_PLACEMENTS.includes(value.placement))) return null;
   if (typeof value.intent !== "string" || !ALLOWED_INTENTS.has(value.intent)) return null;
   if (typeof value.session_id !== "string" || !SESSION_ID.test(value.session_id)) return null;
   if (!SOURCES.includes(value.source) || !MEDIUMS.includes(value.medium) || !CAMPAIGNS.includes(value.campaign)) return null;

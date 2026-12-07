@@ -24,10 +24,29 @@
   <main id="main" class="bank-wrap bank-main">
     <header class="bank-intro">
       <h1>Check an AI vendor claim</h1>
-      <p>Is your bank buying or renewing an AI product in the next 60 days? Send DigiTrans one public vendor claim. We’ll email you a complimentary written review covering what the evidence supports, what’s missing, and what to ask the vendor.</p>
+      <p>Your AI vendor says it never trains on your prompts. What evidence would you put in the renewal file? <a href="#example">See what a written review looks like.</a></p>
     </header>
     <div class="bank-layout">
+      <section id="example" class="bank-example" aria-labelledby="example-title">
+        <h2 id="example-title">A fictional review</h2>
+        <dl>
+          <div>
+            <dt>Vendor claim</dt>
+            <dd class="sample-claim">“We never use bank prompts to train our models.”</dd>
+          </div>
+          <div>
+            <dt>What the evidence supports</dt>
+            <dd>The product guide shows how to turn training off. It leaves open whether that setting applies to the bank’s plan.</dd>
+          </div>
+          <div>
+            <dt>What to ask the vendor</dt>
+            <dd>“Which terms cover our plan, and can you show us the training setting for our workspace?”</dd>
+          </div>
+        </dl>
+      </section>
       <section id="intake" aria-label="Request a written claim review">
+        <h2>Request a written claim review</h2>
+        <p>If your bank is buying or renewing an AI product in the next 60 days, send us one public vendor claim. We’ll email you a complimentary review you can use before sign-off.</p>
         <form class="intake-form bank-form" id="digitrust-intake" action="/api/intake" method="POST">
           <input type="hidden" name="form_variant" value="bank-claim" />
           <input type="hidden" name="intent" id="intent" value="readiness-check" data-fixed-intent="true" />
@@ -45,7 +64,7 @@
           <div class="form-grid">
             <div class="field full bank-claim-field">
               <label for="vendor_claim">What claim do you need to verify before your bank buys or renews?</label>
-              <p class="field-note" id="claim-help">Paste a public link or write the claim in one sentence. Please leave out confidential bank, customer, and vendor information. <a href="#example">See an example</a>.</p>
+              <p class="field-note" id="claim-help">Paste a public link or write the claim in one sentence. Please leave out confidential bank, customer, and vendor information.</p>
               <textarea id="vendor_claim" name="vendor_claim" required maxlength="1200" aria-describedby="claim-help"></textarea>
             </div>
             <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" type="text" autocomplete="name" required maxlength="120" /></div>
@@ -61,19 +80,6 @@
           <button class="btn primary bank-submit" type="submit">Request my written claim review</button>
         </form>
       </section>
-      <aside id="example" class="bank-example" aria-labelledby="example-title">
-        <h2 id="example-title">A fictional review</h2>
-        <dl>
-          <dt>Vendor claim</dt>
-          <dd class="sample-claim">“We never use bank prompts to train our models.”</dd>
-          <dt>What the evidence supports</dt>
-          <dd>The product guide shows a setting to turn training off. It leaves open whether that setting applies to the plan the bank would buy.</dd>
-          <dt>What to ask the vendor</dt>
-          <dd>“Which terms cover our plan, and can you show us the training setting that would apply to our workspace?”</dd>
-        </dl>
-        <p>The bank’s third-party risk lead can check the reply before signing off.</p>
-        <a href="#vendor_claim">Back to the claim field</a>
-      </aside>
     </div>
   </main>
   <footer class="bank-footer"><div class="bank-wrap">

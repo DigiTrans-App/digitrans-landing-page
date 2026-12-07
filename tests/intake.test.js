@@ -651,7 +651,7 @@ test("an accepted opted-in bank form uses the existing measured readiness receip
   }, { fetch: async () => Response.json({ MessageId: "simulated-acceptance" }) });
   assert.equal(response.headers.get("Location"), "https://www.digitranshq.com/intake-thank-you/bank/");
   assert.match(response.headers.get("Set-Cookie"), /^__Host-digitrust_readiness_conversion=[0-9a-f-]{36}\./);
-  assert.deepEqual(points.map((point) => point.blobs.slice(5)), [["chatgpt", "paid", "bank_reviewer_pilot", "external"]]);
+  assert.deepEqual(points.map((point) => point.blobs.slice(5)), [["chatgpt", "paid", "bank_reviewer_pilot", "external", "other_bank_form"]]);
 });
 
 test("only accepted, measured bank requests carry an allowlisted referring link", async () => {
@@ -663,6 +663,8 @@ test("only accepted, measured bank requests carry an allowlisted referring link"
   for (const [landing, expected] of [
     [origin + "/readiness-check/bank/?entry=homepage_example", "homepage_example"],
     [origin + "/readiness-check/bank/?entry=financial_services", "financial_services"],
+    [origin + "/readiness-check/bank/?utm_source=chatgpt&utm_medium=referral", undefined],
+    [origin + "/readiness-check/?utm_source=chatgpt&utm_medium=paid&utm_campaign=bank_reviewer_pilot", undefined],
     [origin + "/readiness-check/?entry=homepage_example", undefined],
     ["https://example.org/readiness-check/bank/?entry=homepage_example", undefined],
     [origin + "/readiness-check/bank/?entry=private", undefined],
@@ -676,7 +678,7 @@ test("only accepted, measured bank requests carry an allowlisted referring link"
     assert.equal(response.status, 303);
     assert.equal(points.length, 1);
     assert.equal(points[0].blobs[0], "lead_submitted");
-    assert.equal(points[0].blobs[9], expected);
+    assert.equal(points[0].blobs[9], expected || "other_bank_form");
     submitted.delete("vendor_claim");
     const retry = await onRequestPost({ request: makeRequest(submitted), env });
     assert.equal(new URL(retry.headers.get("Location")).searchParams.get("entry"), expected || null);

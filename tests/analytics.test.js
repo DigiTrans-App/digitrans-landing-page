@@ -94,16 +94,20 @@ test("bank entry views and starts retain the original campaign and deduplicate e
   const { win, beacons } = browser();
   const { env, points } = environment();
   const formListeners = new Map();
-  const form = { addEventListener: (name, callback) => formListeners.set(name, callback) };
+  const form = { addEventListener: (name, callback) => formListeners.set(name, callback),
+    elements: { namedItem: () => null } };
   const doc = { visibilityState: "visible", addEventListener() {},
     getElementById: (id) => id === "digitrust-intake" ? form : null };
   setupConversionAnalytics(win, doc);
   for (const path of [
     "/readiness-check/?entry=homepage_example", "/readiness-check/bank/?entry=private",
     "/readiness-check/bank/?entry=homepage_example", "/readiness-check/bank/?entry=homepage_example",
-    "/readiness-check/bank/?entry=financial_services",
+    "/readiness-check/bank/?entry=financial_services", "/readiness-check/bank/?utm_source=chatgpt&utm_medium=referral",
+    "/readiness-check/?utm_source=chatgpt&utm_medium=paid&utm_campaign=bank_reviewer_pilot",
   ]) {
     win.location = new URL(path, win.location);
+    const bankForm = win.location.pathname === "/readiness-check/bank/" || win.location.searchParams.get("utm_campaign") === "bank_reviewer_pilot";
+    form.elements.namedItem = name => bankForm && name === "form_variant" ? { value: "bank-claim" } : null;
     setupConversionAnalytics(win, doc);
     formListeners.get("input")({ isTrusted: true, target: { id: "vendor_claim", matches: () => true } });
   }
@@ -113,6 +117,7 @@ test("bank entry views and starts retain the original campaign and deduplicate e
   }
   const stages = points.filter(({ blobs }) => blobs[0].startsWith("bank_form_"));
   assert.deepEqual(stages.map(({ blobs }) => [blobs[0], blobs[2]]), [
+    ["bank_form_viewed", "other_bank_form"], ["bank_form_started", "other_bank_form"],
     ["bank_form_viewed", "homepage_example"], ["bank_form_started", "homepage_example"],
     ["bank_form_viewed", "financial_services"], ["bank_form_started", "financial_services"],
   ]);

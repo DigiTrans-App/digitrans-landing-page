@@ -3,7 +3,7 @@ export const SCHEMA_VERSION = "2";
 export const SESSION_IDLE_MS = 30 * 60 * 1000;
 export const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
 export const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-export const SOURCES = ["direct_or_unknown", "chatgpt", "openai_community", "linkedin", "aws", "google", "bing", "email", "partner", "other"];
+export const SOURCES = ["direct_or_unknown", "chatgpt", "openai_community", "supplierone", "linkedin", "aws", "google", "bing", "email", "partner", "other"];
 export const MEDIUMS = ["unknown", "paid", "social", "email", "referral", "organic", "other"];
 export const BANK_REVIEWER_CAMPAIGN = "bank_reviewer_pilot";
 export const BANK_CLAIM_PATH = "/readiness-check/bank/";
@@ -49,6 +49,10 @@ export function campaignCategories(values = {}, referrer = "") {
       else if (isHost("bing.com")) { source = "bing"; medium = "organic"; }
       else if (host === "community.openai.com") {
         source = "openai_community";
+        if (!values.utm_medium) medium = "referral";
+      }
+      else if (isHost("supplierone.co")) {
+        source = "supplierone";
         if (!values.utm_medium) medium = "referral";
       }
       else if (isHost("aws.amazon.com")) { source = "aws"; medium = "referral"; }

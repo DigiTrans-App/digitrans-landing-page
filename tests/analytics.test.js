@@ -52,6 +52,16 @@ test("community visits have their own source while explicit traffic tags take pr
   assert.equal(campaignCategories({}, "https://community.openai.com.example.org").source, "other");
 });
 
+test("SupplierOne portal referrers are distinct from tagged invitations and other sites", () => {
+  const portal = "https://supplierone.co/supplier/productservices";
+  for (const referrer of [portal, "https://bank.supplierone.co/"]) {
+    assert.deepEqual(campaignCategories({}, referrer), { source: "supplierone", medium: "referral", campaign: "none" });
+  }
+  assert.equal(campaignCategories({ utm_source: "linkedin" }, portal).source, "linkedin");
+  assert.equal(campaignCategories({ utm_medium: "email" }, portal).medium, "email");
+  assert.equal(campaignCategories({}, "https://supplierone.co.example.org/").source, "other");
+});
+
 test("readiness stages remain distinct after a general inquiry and retain ChatGPT attribution", async () => {
   const { win, beacons } = browser();
   win.location = new URL("https://www.digitranshq.com/?utm_source=chatgpt&utm_medium=paid&utm_campaign=digitrust_evidence_assurance");
@@ -92,6 +102,7 @@ test("readiness stages remain distinct after a general inquiry and retain ChatGP
 
 test("bank entry views and starts retain the original campaign and deduplicate each referring link", async () => {
   const { win, beacons } = browser();
+  win.location = new URL("https://www.digitranshq.com/readiness-check/bank/?utm_source=supplierone&utm_medium=referral&utm_campaign=financial-services");
   const { env, points } = environment();
   const formListeners = new Map();
   const form = { addEventListener: (name, callback) => formListeners.set(name, callback),
@@ -121,7 +132,7 @@ test("bank entry views and starts retain the original campaign and deduplicate e
     ["bank_form_viewed", "homepage_example"], ["bank_form_started", "homepage_example"],
     ["bank_form_viewed", "financial_services"], ["bank_form_started", "financial_services"],
   ]);
-  for (const { blobs } of stages) assert.deepEqual(blobs.slice(5), ["aws", "email", "aws-cosell", "external"]);
+  for (const { blobs } of stages) assert.deepEqual(blobs.slice(5), ["supplierone", "referral", "financial-services", "external"]);
   assert.equal(normalizePayload({ ...base, event: "bank_form_started", placement: "homepage_example" }), null);
 });
 

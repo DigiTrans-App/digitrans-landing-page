@@ -77,6 +77,26 @@ test("only canonical public pages and fixed attribution categories reach the fra
   assert.deepEqual(attribution(win, 86400100), { source: "openai_community", medium: "referral", campaign: "none" });
 });
 
+test("the SupplierOne invitation keeps its GA4 campaign from the bank form through the receipt", () => {
+  const { win } = browser(bankForm + "?utm_source=supplierone&utm_medium=referral&utm_campaign=financial-services");
+  const campaign = attribution(win);
+  assert.deepEqual(campaign, { source: "supplierone", medium: "referral", campaign: "financial-services" });
+  win.sessionStorage.setItem("digitrust_measurement_session", JSON.stringify({ ...campaign, startedAt: 100, lastSeen: 101 }));
+  const frameWindow = { document: { createElement: () => ({}), head: { append() {} } } };
+  for (const page of [bankForm, bankReceipt]) {
+    if (page === bankReceipt) win.location = new URL(page, ORIGIN);
+    assert.ok(publish(frameWindow, { type: view.type, page, ...attribution(win, 102), lead: page === bankReceipt }));
+    const events = frameWindow.dataLayer.filter(command => command[0] === "event");
+    assert.deepEqual(events.map(command => command[1]), page === bankReceipt ? ["page_view", "generate_lead"] : ["page_view"]);
+    for (const [, , params] of events) {
+      assert.equal(params.page_location, ORIGIN + page);
+      assert.equal(params.campaign_source, "supplierone");
+      assert.equal(params.campaign_medium, "referral");
+      assert.equal(params.campaign_name, "financial-services");
+    }
+  }
+});
+
 test("consent and an affirmative first-party check are required, and withdrawal stops collection", async () => {
   const { win, cookies, requests, frames, messages, events } = browser();
   const manager = controller(win, "/");

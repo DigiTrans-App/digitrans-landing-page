@@ -322,6 +322,16 @@ try {
             $unmeasured = ($rows | Where-Object { $_.schema_version -eq "2" -and $_.audience -eq "unmeasured" -and $_.event_name -eq "lead_submitted" } | Measure-Object -Property events -Sum).Sum
             if ($null -eq $unmeasured) { $unmeasured = 0 }
             Write-Host ("Accepted inquiries without a measured session (separate): {0}" -f $unmeasured)
+            Write-Host "SupplierOne bank review invitation" -ForegroundColor Cyan
+            $invitationRows = @($funnel | Where-Object {
+                $_.source -eq "supplierone" -and $_.medium -eq "referral" -and $_.campaign -eq "financial-services" -and
+                ($_.event_name -ne "lead_submitted" -or $_.bank_entry)
+            })
+            foreach ($stage in @("session_started", "bank_form_viewed", "bank_form_started", "lead_submitted")) {
+                $count = ($invitationRows | Where-Object { $_.event_name -eq $stage } | Measure-Object -Property events -Sum).Sum
+                if ($null -eq $count) { $count = 0 }
+                Write-Host ("  {0}: {1}" -f $stage, $count)
+            }
             foreach ($entry in @("homepage_example", "financial_services", "other_bank_form")) {
                 Write-Host ("Bank claim review requests through {0}" -f $entry) -ForegroundColor Cyan
                 foreach ($stage in @("bank_form_viewed", "bank_form_started", "lead_submitted")) {

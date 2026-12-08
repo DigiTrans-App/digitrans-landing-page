@@ -407,10 +407,15 @@ function intakeFailureResponse(request, status, form) {
     path = BANK_CLAIM_PATH;
     const entry = bankEntryFromUrl(form.get("landing_page"), new URL(request.url).origin);
     if (entry) params.set("entry", entry);
-    if (form.get("utm_campaign")?.trim().toLowerCase() === BANK_REVIEWER_CAMPAIGN) {
+    const campaign = form.get("utm_campaign")?.trim().toLowerCase();
+    if (campaign === BANK_REVIEWER_CAMPAIGN) {
       params.set("utm_campaign", BANK_REVIEWER_CAMPAIGN);
       if (form.get("utm_source") === "chatgpt") params.set("utm_source", "chatgpt");
       if (form.get("utm_medium") === "paid") params.set("utm_medium", "paid");
+    } else if (campaign === "financial-services" && form.get("utm_source") === "supplierone" && form.get("utm_medium") === "referral") {
+      params.set("utm_source", "supplierone");
+      params.set("utm_medium", "referral");
+      params.set("utm_campaign", campaign);
     }
   }
   return redirectTo(request, `${path}?${params}#intake`);

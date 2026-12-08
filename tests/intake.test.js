@@ -654,6 +654,27 @@ test("an accepted opted-in bank form uses the existing measured readiness receip
   assert.deepEqual(points.map((point) => point.blobs.slice(5)), [["chatgpt", "paid", "bank_reviewer_pilot", "external", "other_bank_form"]]);
 });
 
+test("an accepted bank request keeps its measured SupplierOne invitation source", async () => {
+  const landing = new URL("https://www.digitranshq.com/readiness-check/bank/?utm_source=supplierone&utm_medium=referral&utm_campaign=financial-services");
+  const tags = Object.fromEntries(landing.searchParams);
+  const sessionId = crypto.randomUUID();
+  const points = [];
+  const env = { ...SES_ENV, MEASUREMENT_DB: testDatabase(), CONVERSION_EVENTS: { writeDataPoint: point => points.push(point) } };
+  const event = { event: "bank_form_started", page: "/readiness-check/", placement: "other_bank_form", intent: "readiness-check",
+    schema_version: "2", session_id: sessionId, ...campaignCategories(tags) };
+  const measured = await postMeasurement({ request: makeRequest(JSON.stringify(event), {
+    url: landing.origin + "/api/events", headers: { "Content-Type": "application/json" },
+  }), env }, { now: () => FIXED_TIME.getTime() });
+  assert.equal(measured.status, 204);
+  const form = bankClaimForm({ landing_page: landing.href, measurement_scope: "external", measurement_session: sessionId });
+  const accepted = await onRequestPost({ request: makeRequest(form, { headers: { Cookie: "__Host-dt_ga4_consent=yes" } }), env },
+    { fetch: async () => Response.json({ MessageId: "simulated-acceptance" }) });
+  assert.equal(accepted.headers.get("Location"), landing.origin + "/intake-thank-you/bank/");
+  assert.ok(accepted.headers.getSetCookie().some(cookie => /^__Host-dt_ga4_lead=[a-f0-9-]{36};/.test(cookie)));
+  assert.deepEqual(points.map(point => point.blobs[0]), ["session_started", "bank_form_started", "lead_submitted"]);
+  assert.deepEqual(points.at(-1).blobs.slice(5), ["supplierone", "referral", "financial-services", "external", "other_bank_form"]);
+});
+
 test("only accepted, measured bank requests carry an allowlisted referring link", async () => {
   const sessionId = crypto.randomUUID();
   const db = testDatabase();
@@ -701,11 +722,14 @@ test("bank review requires a claim and validates the optional date and purpose",
   assert.equal(normalizeFormBody(validForm({ decision_date: "2026-12-01" })), null);
 });
 
-test("a bank form retry retains the offer and only recognized pilot tags", async () => {
-  for (const [overrides, runtime, status] of [
+test("a bank form retry retains the offer and recognized campaign tags", async () => {
+  const paid = { utm_campaign: "bank_reviewer_pilot", utm_source: "chatgpt", utm_medium: "paid" };
+  const invitation = { utm_campaign: "financial-services", utm_source: "supplierone", utm_medium: "referral" };
+  for (const [overrides, runtime, status, expectedTags = {}] of [
     [{ vendor_claim: "", utm_campaign: "other", utm_source: "private@example.org" }, {}, "invalid"],
-    [{ utm_campaign: "bank_reviewer_pilot", utm_source: "chatgpt", utm_medium: "paid" },
-      { verifyFetch: async () => Response.json({ success: false }) }, "verification-failed"],
+    [paid, { verifyFetch: async () => Response.json({ success: false }) }, "verification-failed", paid],
+    [{ ...invitation, vendor_claim: "" }, {}, "invalid", invitation],
+    [{ ...invitation, utm_medium: "private@example.org", vendor_claim: "" }, {}, "invalid"],
     [{}, { fetch: async () => Response.json({}, { status: 503 }) }, "delivery-unavailable"],
   ]) {
     const points = [];
@@ -716,9 +740,7 @@ test("a bank form retry retains the offer and only recognized pilot tags", async
     const retry = new URL(response.headers.get("Location"));
     assert.equal(retry.pathname, "/readiness-check/bank/");
     assert.equal(retry.hash, "#intake");
-    const expected = { status };
-    if (overrides.utm_campaign === "bank_reviewer_pilot") Object.assign(expected, overrides);
-    assert.deepEqual(Object.fromEntries(retry.searchParams), expected);
+    assert.deepEqual(Object.fromEntries(retry.searchParams), { status, ...expectedTags });
     assert.equal(points.length, 0);
     assert.match(response.headers.get("Set-Cookie"), /Max-Age=0/);
   }

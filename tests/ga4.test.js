@@ -59,7 +59,8 @@ test("only canonical public pages and fixed attribution categories reach the fra
   for (const [path, expected] of [
     ["/get-started.html?email=" + secret + "#private", "/get-started"],
     [bankForm, bankForm], [bankReceipt, bankReceipt], ["/readiness-check/", "/readiness-check/"],
-    ["/pricing/index.html", "/pricing/"], ["/workspace/" + secret, null], ["/evidence/" + secret, null],
+    ["/pricing/index.html", "/pricing/"], ["/government/?reference=" + secret, "/government/"],
+    ["/workspace/" + secret, null], ["/evidence/" + secret, null],
     ["/api/intake", null], ["/analytics-frame/", null], ["https://preview.example/pricing/", null],
     ["https://app.digitranshq.com/", null],
   ]) assert.equal(publicPath(new URL(path, ORIGIN)), expected, path);

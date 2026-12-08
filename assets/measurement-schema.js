@@ -26,7 +26,7 @@ export function bankEntryFromUrl(value, origin) {
 
 export const CAMPAIGNS = ["none", "digitrust_evidence_assurance", BANK_REVIEWER_CAMPAIGN, "aws-cosell", "readiness-review", "healthcare", "financial-services", "evidence-assistant", "general", "other"];
 export const PLACEMENTS = [...BANK_FORM_PLACEMENTS, "unknown", "page", "navigation", "hero", "pilot_summary", "pilot", "closing", "marketplace", "industry", "assistant_guide", "synthetic_demo", "assistant_news", "content", "homepage_assistant", "decision_review", "intake_form", "aws_ses_intake"];
-export const PATHS = ["/", "/readiness-check/", "/get-started", "/pricing/", "/healthcare/", "/financial-services/", "/aws-marketplace/", "/reference-architecture/", "/evidence-assistant/", "/privacy/", "/privacy/digitrust-evidence-assistant/", "/terms/", "/intake-thank-you/", "/thank-you/", "/news/aws-validated-software-path/", "/news/digitrust-evidence-assistant-chatgpt/"];
+export const PATHS = ["/", "/readiness-check/", "/get-started", "/pricing/", "/healthcare/", "/government/", "/financial-services/", "/aws-marketplace/", "/reference-architecture/", "/evidence-assistant/", "/privacy/", "/privacy/digitrust-evidence-assistant/", "/terms/", "/intake-thank-you/", "/thank-you/", "/news/aws-validated-software-path/", "/news/digitrust-evidence-assistant-chatgpt/"];
 export const GA_PUBLIC_PATHS = [...PATHS, BANK_CLAIM_PATH, BANK_RECEIPT_PATH];
 export const INQUIRY_RECEIPT_PATHS = ["/intake-thank-you/", BANK_RECEIPT_PATH];
 
@@ -35,16 +35,23 @@ export function category(value, allowed, fallback) {
   return allowed.includes(normalized) ? normalized : fallback;
 }
 
+const chatgptHosts = new Set(["chatgpt.com", "www.chatgpt.com", "chat.openai.com"]);
+
 export function campaignCategories(values = {}, referrer = "") {
   const aliases = { "aws-seller": "aws", "aws-cosell": "aws", "amazon": "aws" };
   const rawSource = (values.utm_source || "").toLowerCase().trim();
-  let source = category(aliases[rawSource] || rawSource, SOURCES, rawSource ? "other" : "direct_or_unknown");
+  const taggedSource = chatgptHosts.has(rawSource) ? "chatgpt" : aliases[rawSource] || rawSource;
+  let source = category(taggedSource, SOURCES, rawSource ? "other" : "direct_or_unknown");
   let medium = category(values.utm_medium, MEDIUMS, values.utm_medium ? "other" : "unknown");
   if (!rawSource && referrer) {
     try {
       const host = new URL(referrer).hostname.toLowerCase();
       const isHost = (domain) => host === domain || host.endsWith(`.${domain}`);
-      if (isHost("linkedin.com")) { source = "linkedin"; medium = "social"; }
+      if (chatgptHosts.has(host)) {
+        source = "chatgpt";
+        if (!values.utm_medium) medium = "referral";
+      }
+      else if (isHost("linkedin.com")) { source = "linkedin"; medium = "social"; }
       else if (isHost("google.com")) { source = "google"; medium = "organic"; }
       else if (isHost("bing.com")) { source = "bing"; medium = "organic"; }
       else if (host === "community.openai.com") {

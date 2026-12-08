@@ -40,6 +40,18 @@ test("only fixed paths, placements, intent and campaign categories leave the bro
   assert.equal(campaignCategories({}, "https://linkedin.com.attacker.example/").source, "other");
 });
 
+test("ChatGPT referrals and source tags stay distinct from paid traffic", () => {
+  for (const host of ["chatgpt.com", "www.chatgpt.com", "chat.openai.com"]) {
+    assert.deepEqual(campaignCategories({}, "https://" + host + "/c/private"), { source: "chatgpt", medium: "referral", campaign: "none" });
+  }
+  assert.deepEqual(campaignCategories({ utm_source: "chatgpt.com" }), { source: "chatgpt", medium: "unknown", campaign: "none" });
+  assert.deepEqual(campaignCategories({ utm_source: "chatgpt", utm_medium: "paid", utm_campaign: "bank_reviewer_pilot" }, "https://chatgpt.com/"),
+    { source: "chatgpt", medium: "paid", campaign: "bank_reviewer_pilot" });
+  assert.equal(campaignCategories({ utm_source: "supplierone" }, "https://chatgpt.com/").source, "supplierone");
+  assert.equal(campaignCategories({}, "https://chatgpt.com.example.org/").source, "other");
+  assert.equal(campaignCategories({}, "https://www.google.com/search").medium, "organic");
+});
+
 test("community visits have their own source while explicit traffic tags take precedence", () => {
   const forum = "https://community.openai.com/t/fictional-demo";
   const tags = { utm_source: "openai_community", utm_medium: "referral", utm_campaign: "evidence-assistant" };

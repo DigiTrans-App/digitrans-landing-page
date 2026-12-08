@@ -7,6 +7,24 @@ const siteScript = readFileSync(new URL("../assets/site.js", import.meta.url), "
 const intakeHtml = readFileSync(new URL("../get-started.html", import.meta.url), "utf8");
 const defaultIntent = intakeHtml.match(/name="intent"[^>]*value="([^"]+)"/)[1];
 
+test("the AWS Marketplace buying guide describes a web page and leaves offers to AWS", () => {
+  const html = readFileSync(new URL("../aws-marketplace/index.html", import.meta.url), "utf8");
+  const types = new Set();
+  const scripts = html.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
+  for (const [, json] of scripts) {
+    JSON.parse(json, (key, value) => {
+      if (key === "@type") {
+        for (const type of [value].flat()) types.add(type);
+      }
+      return value;
+    });
+  }
+  assert.ok(types.has("WebPage"), "Expected WebPage structured data for the buying guide");
+  for (const type of ["Product", "Offer", "AggregateOffer"]) {
+    assert.ok(!types.has(type), `Unexpected ${type} structured data on the buying guide`);
+  }
+});
+
 test("the customer journey carries the selected request type into the intake form", () => {
   for (const [search, storedIntent, expected] of [
     ["?intent=assistant-onboarding", "enterprise-pilot", "assistant-onboarding"],

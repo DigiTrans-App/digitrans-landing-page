@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { attribution, controller, publicPath } from "../assets/ga4-consent.js";
-import { ORIGIN, TAG, publish } from "../assets/ga4-frame.js";
+import { ORIGIN, TAG, publish, recordOnePagerDownload } from "../assets/ga4-frame.js";
 
 const receipt = "__Host-dt_ga4_lead";
 const frameOrigin = "https://digitranshq.com";
@@ -221,4 +221,37 @@ test("the Google tag receives only allowlisted events and parameters with advert
   assert.equal(publish(win, { ...view, page: bankReceipt, lead: true }), true);
   assert.deepEqual(win.dataLayer.filter(args => args[0] === "event").map(args => [args[1], args[2].page_location]),
     [["page_view", ORIGIN + bankReceipt], ["generate_lead", ORIGIN + bankReceipt]]);
+});
+
+test("the guide click requires consent and a ready frame, and never creates an inquiry", async () => {
+  const { win, frames, messages } = browser("/readiness-check/");
+  const manager = controller(win, "/readiness-check/");
+  manager.recordOnePagerClick();
+  manager.choose("yes");
+  await new Promise(resolve => setImmediate(resolve));
+  manager.recordOnePagerClick();
+  assert.equal(messages.length, 0);
+  frames[0].load();
+  manager.recordOnePagerClick();
+  assert.deepEqual(messages.map(x => x.payload.type), ["digitrans-marketing-view", "digitrans-one-pager-download"]);
+  manager.choose("no");
+  manager.recordOnePagerClick();
+  assert.equal(messages.at(-1).payload.type, "digitrans-marketing-stop");
+  const frame = { dataLayer: [] };
+  const formView = { ...view, page: "/readiness-check/" };
+  recordOnePagerDownload(frame, undefined);
+  recordOnePagerDownload(frame, { ...formView, page: bankForm });
+  assert.equal(frame.dataLayer.length, 0);
+  recordOnePagerDownload(frame, formView);
+  const [, name, params] = frame.dataLayer[0];
+  assert.equal(name, "file_download");
+  assert.deepEqual(params, { send_to: TAG, file_extension: "pdf", file_name: "/assets/resources/DigiTrans-DigiTrust-One-Pager.pdf",
+    link_url: ORIGIN + "/assets/resources/DigiTrans-DigiTrust-One-Pager.pdf" });
+});
+
+test("PDF button and QR visits have distinct reporting categories", () => {
+  for (const medium of ["referral", "qr"]) {
+    const { win } = browser("/readiness-check/?utm_source=one_pager&utm_medium=" + medium + "&utm_campaign=digitrust_evidence_assurance");
+    assert.deepEqual(attribution(win), { source: "one_pager", medium, campaign: "digitrust_evidence_assurance" });
+  }
 });

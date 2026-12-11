@@ -1,4 +1,4 @@
-import { GA_PUBLIC_PATHS, INQUIRY_RECEIPT_PATHS, SOURCES, MEDIUMS, CAMPAIGNS } from "./measurement-schema.js";
+import { ONE_PAGER_PATH, GA_PUBLIC_PATHS, INQUIRY_RECEIPT_PATHS, SOURCES, MEDIUMS, CAMPAIGNS } from "./measurement-schema.js";
 
 export const ORIGIN = "https://www.digitranshq.com";
 const FRAME_ORIGIN = "https://digitranshq.com";
@@ -49,20 +49,33 @@ export function publish(win, view) {
   return true;
 }
 
+export function recordOnePagerDownload(win, view) {
+  if (!validView(view) || view.page !== "/readiness-check/" || !win.dataLayer) return;
+  function gtag() { win.dataLayer.push(arguments); }
+  gtag("event", "file_download", { send_to: TAG, file_extension: "pdf",
+    file_name: ONE_PAGER_PATH, link_url: ORIGIN + ONE_PAGER_PATH });
+}
+
 if (typeof window !== "undefined" && window.parent !== window && window.location.origin === FRAME_ORIGIN
     && window.location.pathname === "/analytics-frame/" && !window.location.search && !window.location.hash) {
-  let sent = false;
+  let activeView;
+  let stopped = false;
   window.addEventListener("message", (event) => {
     if (event.origin !== ORIGIN || event.source !== window.parent) return;
     if (event.data?.type === "digitrans-marketing-stop") {
-      sent = true;
+      stopped = true;
+      activeView = undefined;
       window["ga-disable-" + TAG] = true;
       for (const name of ["_ga", "_ga_ECV633X97Y"]) {
         window.document.cookie = name + "=; Domain=digitranshq.com; Path=/analytics-frame/; Max-Age=0; Secure; SameSite=Lax";
       }
       return;
     }
-    if (sent || window.navigator.globalPrivacyControl || window.navigator.doNotTrack === "1" || window.navigator.webdriver) return;
-    sent = publish(window, event.data);
+    if (stopped || window.navigator.globalPrivacyControl || window.navigator.doNotTrack === "1" || window.navigator.webdriver) return;
+    if (event.data?.type === "digitrans-one-pager-download") {
+      recordOnePagerDownload(window, activeView);
+    } else if (!activeView && publish(window, event.data)) {
+      activeView = event.data;
+    }
   });
 }

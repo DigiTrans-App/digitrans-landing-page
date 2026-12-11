@@ -1,4 +1,4 @@
-import { BANK_CLAIM_PATH, GA_PUBLIC_PATHS, INQUIRY_RECEIPT_PATHS, SOURCES, MEDIUMS, CAMPAIGNS,
+import { ONE_PAGER_PATH, BANK_CLAIM_PATH, GA_PUBLIC_PATHS, INQUIRY_RECEIPT_PATHS, SOURCES, MEDIUMS, CAMPAIGNS,
   SESSION_ID, SESSION_IDLE_MS, SESSION_MAX_MS, campaignCategories, category } from "./measurement-schema.js";
 
 const ORIGIN = "https://www.digitranshq.com";
@@ -56,10 +56,12 @@ export function controller(win, page) {
   const doc = win.document;
   let frame;
   let checking = false;
+  let ready = false;
   let revision = 0;
   const allowed = () => !excluded(win) && cookie(doc, CHOICE) === "yes";
   function stop() {
     revision++;
+    ready = false;
     checking = false;
     if (frame) {
       const previous = frame;
@@ -90,6 +92,7 @@ export function controller(win, page) {
           if (attempt !== revision || !allowed() || !frame?.contentWindow) return;
           frame.contentWindow.postMessage({ type: "digitrans-marketing-view", page, ...attribution(win),
             lead: consumeReceipt(doc, page) }, FRAME_ORIGIN);
+          ready = true;
         };
         if (INQUIRY_RECEIPT_PATHS.includes(page) && win.navigator.locks) {
           win.navigator.locks.request("digitrans-ga4-receipt", deliver).catch(() => {});
@@ -114,7 +117,12 @@ export function controller(win, page) {
   });
   win.addEventListener("hashchange", sync);
   win.addEventListener("pageshow", sync);
-  return { choose, sync };
+  function recordOnePagerClick() {
+    if (page === "/readiness-check/" && ready && allowed()) {
+      frame?.contentWindow?.postMessage({ type: "digitrans-one-pager-download" }, FRAME_ORIGIN);
+    }
+  }
+  return { choose, sync, recordOnePagerClick };
 }
 
 function setup(win) {
@@ -123,6 +131,10 @@ function setup(win) {
   const footer = doc.querySelector("footer");
   if (!page || !footer) return;
   const manager = controller(win, page);
+  const onePager = doc.getElementById("one-pager");
+  if (onePager?.getAttribute("href") === ONE_PAGER_PATH) {
+    onePager.addEventListener("click", manager.recordOnePagerClick);
+  }
   const style = doc.createElement("link");
   style.rel = "stylesheet";
   style.href = "/assets/ga4-consent.css";

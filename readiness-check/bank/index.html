@@ -25,6 +25,7 @@
     <header class="bank-intro">
       <h1>Check an AI vendor claim</h1>
       <p>Your AI vendor says it never trains on your prompts. What evidence would you put in the renewal file? <a href="#example">See what a written review looks like.</a></p>
+      <p><a href="/evidence-assistant/#synthetic-demo" data-campaign-link>Try the fictional Vendor Review</a></p>
     </header>
     <div class="bank-layout">
       <section id="example" class="bank-example" aria-labelledby="example-title">
@@ -72,6 +73,11 @@
             <div class="field"><label for="company">Bank name</label><input id="company" name="company" type="text" autocomplete="organization" required maxlength="160" /></div>
             <div class="field"><label for="decision_date">Decision date <span>(optional)</span></label><input id="decision_date" name="decision_date" type="date" /></div>
             <div class="field full"><div class="consent"><input id="consent" name="consent" type="checkbox" value="Agreed" required /><label for="consent">I have read the <a href="/privacy/">Website Privacy Notice</a>. I agree that DigiTrans LLC may use this information to evaluate and respond to my request, and I will not submit secrets, credentials, payment information, regulated data, production customer records, classified or export-controlled data, or confidential legal materials. <span class="required">*</span></label></div></div>
+            <fieldset id="sales-options" class="field full" hidden disabled>
+                <legend>Optional sales measurement</legend>
+                <div class="consent"><input id="sales_measurement_consent" name="sales_measurement_consent" type="checkbox" value="Agreed" /><label for="sales_measurement_consent">Allow DigiTrans to connect this inquiry to a later QuickStart request or paid AWS subscription and report an eligible subscription to OpenAI using the ad click reference or a hash of my work email. <a href="/privacy/#sales-measurement">How to withdraw</a>.</label></div>
+                <input type="hidden" name="sales_click_ref" value="" />
+              </fieldset>
             <div class="field full"><div class="consent"><input id="ad_measurement_consent" name="ad_measurement_consent" type="checkbox" value="Agreed" /><label for="ad_measurement_consent">Optional: allow OpenAI ad measurement using cookies, ad click information, and hashed contact information to connect this request to our ads. <a href="/privacy/#ad-measurement">Details and choices</a>.</label></div><p class="field-note" id="ad-measurement-status" aria-live="polite">Your request works whether or not you allow ad measurement.</p></div>
           </div>
           <p class="form-status" id="intake-status" role="alert" hidden></p>
@@ -90,5 +96,6 @@
   <script type="module" src="/assets/analytics.js"></script>
   <script type="module" src="/assets/intake-verification.js"></script>
   <script type="module" src="/assets/ad-conversions.js"></script>
+  <script type="module" src="/assets/sales-attribution.js"></script>
 </body>
 </html>

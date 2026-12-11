@@ -745,3 +745,41 @@ test("a bank form retry retains the offer and recognized campaign tags", async (
     assert.match(response.headers.get("Set-Cookie"), /Max-Age=0/);
   }
 });
+
+test("the normal QuickStart entry point adds sales tags only to consented, validated, accepted intake", async () => {
+  const id = "5507ea25-71ee-443f-a0d4-f793cf69144b";
+  const db = testDatabase();
+  await acceptSessionEvent(db, {sessionId:id,event:"session_started",source:"chatgpt",medium:"paid",campaign:"bank_reviewer_pilot"}, FIXED_TIME.getTime());
+  const input = {intent:"quickstart",email:"reviewer@example.invalid",measurement_scope:"external",measurement_session:id,
+    sales_measurement_consent:"Agreed",review_experience:"tried",sales_click_ref:"fictional-click",landing_page:"https://www.digitranshq.com/get-started?oppref=fictional-click"};
+  const sent = [];
+  const ses = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    sent.push(body);
+    return Response.json({MessageId:"synthetic-success"});
+  };
+  const env = {...SES_ENV,MEASUREMENT_DB:db};
+  const call = (fields,rt={}) => onRequestPost({request:makeRequest(validForm(fields)),env},{fetch:ses,...rt});
+  const response=await call(input);
+  assert.equal(response.status,303);
+  assert.equal(sent[0].ConfigurationSetName,"digitrans-sales-attribution");
+  assert.ok(sent[0].EmailTags.some(t=>t.Name==="dt_stage" && t.Value==="quickstart"));
+  assert.doesNotMatch(sent[0].Content.Simple.Body.Text.Data,/fictional-click/);
+  assert.doesNotMatch(response.headers.get("Set-Cookie"),/digitrust_readiness_conversion=[0-9a-f]/);
+  const ordinary={...input};delete ordinary.sales_measurement_consent;
+  await call({...ordinary,ad_measurement_consent:"Agreed"});
+  assert.equal(sent[1].EmailTags,undefined);
+  await call({...input,measurement_scope:"internal"});
+  assert.equal(sent[2].ConfigurationSetName,undefined);
+  await call(input,{verifyFetch:async()=>Response.json({success:false})});
+  assert.equal(sent.length,3);
+  const fallback=[];
+  const safe=await call(input,{fetch:async (url,opts)=>{
+    const body=JSON.parse(opts.body);fallback.push(body);
+    return body.ConfigurationSetName?Response.json({code:"NotFoundException"},{status:404}):ses(url,opts);
+  }});
+  assert.equal(safe.status,303);
+  assert.equal(fallback.length,2);
+  assert.equal(fallback[1].ConfigurationSetName,undefined);
+  assert.equal(fallback[0].Content.Simple.Headers[1].Value,fallback[1].Content.Simple.Headers[1].Value);
+});

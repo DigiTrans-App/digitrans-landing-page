@@ -92,6 +92,17 @@
                 <div class="field full"><label for="workflow_type">Primary AI use case or area of interest <span class="required">*</span></label><select id="workflow_type" name="workflow_type" required><option value="" selected disabled>Select one</option><option>AI assistant or copilot</option><option>AI workflow or automated tool use</option><option>Decision support</option><option>Customer or patient-facing AI</option><option>Fraud, risk, or security analytics</option><option>Clinical or research support</option><option>Operational automation</option><option value="Other">Still exploring or other</option></select></div>
                 <div class="field full"><label for="business_goal">What are your AI priorities?</label><textarea id="business_goal" name="business_goal" maxlength="1200" placeholder="Share where you are in AI adoption and what you want to achieve. Do not include sensitive or confidential information."></textarea><p class="field-note">Optional. A sentence or two is enough.</p></div>
                 <div class="field full"><div class="consent"><input id="consent" name="consent" type="checkbox" value="Agreed" required /><label for="consent">I have read the <a href="/privacy/">Website Privacy Notice</a>. I agree that DigiTrans LLC may use this information to evaluate and respond to my request, and I will not submit secrets, credentials, payment information, regulated data, production customer records, classified or export-controlled data, or confidential legal materials. <span class="required">*</span></label></div></div>
+                <fieldset id="sales-review" class="field full" hidden disabled>
+                <legend>Paid Evidence Packet QuickStart</legend>
+                <p>DigiTrans will follow up to agree on the fee and scope for one real workflow.</p>
+                <label for="review_experience">Have you tried the fictional Vendor Review?</label>
+                <select id="review_experience" name="review_experience"><option value="unknown">Prefer to skip</option><option value="tried">Yes, I tried it</option><option value="not_yet">Not yet</option></select>
+              </fieldset>
+                <fieldset id="sales-options" class="field full" hidden disabled>
+                <legend>Optional sales measurement</legend>
+                <div class="consent"><input id="sales_measurement_consent" name="sales_measurement_consent" type="checkbox" value="Agreed" /><label for="sales_measurement_consent">Allow DigiTrans to connect this inquiry to a later QuickStart request or paid AWS subscription and report an eligible subscription to OpenAI using the ad click reference or a hash of my work email. <a href="/privacy/#sales-measurement">How to withdraw</a>.</label></div>
+                <input type="hidden" name="sales_click_ref" value="" />
+              </fieldset>
               </div>
 
               <p class="form-status" id="intake-status" role="alert" hidden></p>
@@ -151,5 +162,6 @@
   <script src="/assets/site.js" defer></script>
   <script type="module" src="/assets/analytics.js"></script>
   <script type="module" src="/assets/intake-verification.js"></script>
+  <script type="module" src="/assets/sales-attribution.js"></script>
 </body>
 </html>

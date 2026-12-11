@@ -80,6 +80,10 @@ Only a readiness-check inquiry with explicit ad consent, an active external meas
 
 Run `npm test` for receipt issuance, privacy exclusions, SDK queuing and duplicate prevention. Preview hosts intentionally do not send OpenAI events. Production verification should check the deployed asset and settings, then await a genuine eligible inquiry before claiming received or attributed conversions.
 
+### Sales measurement after a ChatGPT referral
+
+The optional sales-measurement choice connects an accepted request to later QuickStart activity and a buyer-confirmed paid AWS Marketplace agreement. The private AWS sales processor handles matching and advertising delivery. The receipt ID in the intake email identifies the request during sales follow-up.
+
 ### One-click Windows report
 
 Double-click `Check-Analytics.bat` for a seven-day report, or run:

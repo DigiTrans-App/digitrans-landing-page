@@ -124,6 +124,7 @@ test("bank entry views and starts retain the original campaign and deduplicate e
   setupConversionAnalytics(win, doc);
   for (const path of [
     "/readiness-check/?entry=homepage_example", "/readiness-check/bank/?entry=private",
+    "/readiness-check/bank/?entry=homepage_hero",
     "/readiness-check/bank/?entry=homepage_example", "/readiness-check/bank/?entry=homepage_example",
     "/readiness-check/bank/?entry=financial_services", "/readiness-check/bank/?utm_source=chatgpt&utm_medium=referral",
     "/readiness-check/?utm_source=chatgpt&utm_medium=paid&utm_campaign=bank_reviewer_pilot",
@@ -141,6 +142,7 @@ test("bank entry views and starts retain the original campaign and deduplicate e
   const stages = points.filter(({ blobs }) => blobs[0].startsWith("bank_form_"));
   assert.deepEqual(stages.map(({ blobs }) => [blobs[0], blobs[2]]), [
     ["bank_form_viewed", "other_bank_form"], ["bank_form_started", "other_bank_form"],
+    ["bank_form_viewed", "homepage_hero"], ["bank_form_started", "homepage_hero"],
     ["bank_form_viewed", "homepage_example"], ["bank_form_started", "homepage_example"],
     ["bank_form_viewed", "financial_services"], ["bank_form_started", "financial_services"],
   ]);

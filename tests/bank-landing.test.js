@@ -48,6 +48,9 @@ test("the bank form and receipt use the existing readiness and conversion script
   assert.match(page, /name="utm_campaign" id="utm_campaign" value=""/);
   assert.doesNotMatch(page, /name="(?:workflow_type|business_goal)"/);
   assert.match(page, /A fictional review/);
+  assert.ok(page.includes('href="#vendor_claim">Start my review</a>'));
+  assert.ok(page.indexOf('href="#vendor_claim"') < page.indexOf('id="example"'));
+  assert.match(page, /<textarea id="vendor_claim"/);
   assert.match(page, /href="#example">See what a written review looks like/);
   assert.ok(page.indexOf('id="example"') < page.indexOf('<form '));
   assert.match(page, /What evidence would you put in the renewal file\?/);
@@ -55,6 +58,10 @@ test("the bank form and receipt use the existing readiness and conversion script
   assert.match(page, /\/assets\/intake-verification\.js/);
   const receipt = read("intake-thank-you/bank/index.html");
   assert.match(receipt, /We received your claim review request/);
+  assert.match(receipt, /href="\/get-started\?intent=quickstart#intake"[^>]*>request a paid Evidence Packet QuickStart</);
+  const home = read("index.html");
+  const heroOffer = home.indexOf('href="/readiness-check/bank/?entry=homepage_hero"');
+  assert.ok(heroOffer > home.indexOf('id="hero-title"') && heroOffer < home.indexOf('class="trust-record renewal-example"'));
   for (const markup of [page, receipt]) assert.match(markup, /\/assets\/ad-conversions\.js/);
   assert.equal(normalizePath("/readiness-check/bank/"), "/readiness-check/");
   assert.equal(normalizePath("/intake-thank-you/bank/"), "/intake-thank-you/");

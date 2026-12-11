@@ -332,7 +332,7 @@ try {
                 if ($null -eq $count) { $count = 0 }
                 Write-Host ("  {0}: {1}" -f $stage, $count)
             }
-            foreach ($entry in @("homepage_example", "financial_services", "other_bank_form")) {
+            foreach ($entry in @("homepage_hero", "homepage_example", "financial_services", "other_bank_form")) {
                 Write-Host ("Bank claim review requests through {0}" -f $entry) -ForegroundColor Cyan
                 foreach ($stage in @("bank_form_viewed", "bank_form_started", "lead_submitted")) {
                     $count = ($funnel | Where-Object {

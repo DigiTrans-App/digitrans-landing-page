@@ -180,9 +180,11 @@
 .renewal-findings { margin: 20px 0; }
 .renewal-findings dt { margin-top: 14px; color: #a8c9e7; font-size: 14px; font-weight: 700; }
 .renewal-findings dd { margin: 3px 0 0; color: #f4f8fc; line-height: 1.5; }
-.renewal-offer { border-top: 1px solid var(--launch-line); padding-top: 18px; }
-.renewal-offer h3 { margin: 0; color: #fff; font-size: 19px; }
-.launch-body .renewal-offer p { margin: 9px 0 16px; color: #ccdae7; line-height: 1.5; }
+.hero-bank-offer { margin-block: 0 24px; }
+.hero-bank-offer p { margin: 0; color: #e1edf7; line-height: 1.5; }
+.hero-bank-offer .hero-actions { align-items: center; margin-top: 14px; }
+.hero-sample-link { color: #b8d5ff; text-underline-offset: 3px; }
+#first-review blockquote { overflow-wrap: anywhere; }
 @media (max-width: 1100px) {
   .launch-hero--qualified .launch-hero-grid { grid-template-areas: "intro" "example" "paths"; }
 }

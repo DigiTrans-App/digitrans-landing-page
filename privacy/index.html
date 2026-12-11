@@ -97,7 +97,7 @@
         <p>Declining after you previously allowed analytics stops future collection in this browser. The separate OpenAI ad measurement choice is described below. Read <a href="https://policies.google.com/privacy">Google's privacy policy</a> for details about Google's handling of information.</p>
 
         <h3 id="ad-measurement">Optional OpenAI ad measurement</h3>
-        <p>If you select the optional ad-measurement checkbox, the OpenAI Pixel may process ad click references, a browser reference, technical request information, and the fact that a readiness-check request was accepted. Its automatic advanced matching detects supported contact information on the form and hashes it in your browser before sending it to OpenAI. We do not include your workflow description, company, or raw form values in our conversion-event payload. See <a href="https://help.openai.com/en/articles/20001409-conversion-measurement">OpenAI's conversion measurement explanation</a> and <a href="https://openai.com/policies/privacy-policy/">privacy policy</a>.</p>
+        <p>If you select the optional OpenAI ad-measurement checkbox on the homepage or a readiness-check form, DigiTrans reports which of those public pages you visit in this tab and when we accept an eligible review request. The OpenAI Pixel may process ad click references, a browser reference, and technical request information. Its automatic advanced matching can detect supported contact details you enter on a form and hash them in your browser before sending them to OpenAI. We identify each page by a fixed label and exclude your workflow description, company, and raw form entries from our event payload. See <a href="https://help.openai.com/en/articles/20001409-conversion-measurement">OpenAI's conversion measurement explanation</a> and <a href="https://openai.com/policies/privacy-policy/">privacy policy</a>.</p>
         <p>Your choice is stored for the current browser tab. With permission, the Pixel uses first-party cookies for an ad click reference (up to 30 days) and a browser reference (up to 365 days). Browser settings may shorten those periods. After an eligible request is accepted, a separate receipt cookie lasts up to two minutes and is removed when the confirmation page reads it. Opening or reloading that page alone does not create a new lead conversion.</p>
         <p>We honor Global Privacy Control, Do Not Track, internal-testing exclusions, and our existing regional and bot exclusions. Ad measurement is disabled on preview sites. You can clear the checkbox or use the button below to stop future ad measurement in this tab and remove these cookies in this browser. This does not recall events already sent.</p>
         <p><button class="btn secondary" type="button" id="ad-measurement-opt-out">Turn off ad measurement</button></p>
@@ -136,7 +136,7 @@
       </div>
     </div>
   </footer>
-  <script type="module" src="/assets/ad-conversions.js"></script>
+  <script type="module" src="/assets/ad-conversions.js?v=2"></script>
   <script type="module" src="/assets/ga4-consent.js"></script>
 </body>
 </html>

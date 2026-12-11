@@ -1,3 +1,4 @@
+import { SALES_CONFIGURATION, salesTags, withoutAdReference } from "../_lib/sales-attribution.js";
 import { recordEvent } from "./events.js";
 import { BANK_CLAIM_PATH, BANK_RECEIPT_PATH, BANK_REVIEWER_CAMPAIGN, BANK_OTHER_ENTRY, bankEntryFromUrl, campaignCategories, SESSION_ID } from "../../assets/measurement-schema.js";
 import { readSession, requestMeasurementAllowed } from "../_lib/measurement.js";
@@ -41,6 +42,9 @@ const ALLOWED_KEYS = new Set([
   "measurement_session",
   "measurement_scope",
   "ad_measurement_consent",
+  "sales_measurement_consent",
+  "sales_click_ref",
+  "review_experience",
 ]);
 
 const ALLOWED_INTENTS = new Set([
@@ -123,6 +127,12 @@ function normalizeFormBody(rawBody) {
   const measurementScope = values.measurement_scope || "unmeasured";
   if (values.ad_measurement_consent !== undefined && values.ad_measurement_consent !== "Agreed") return null;
   const adMeasurementConsent = values.ad_measurement_consent === "Agreed";
+  if (values.sales_measurement_consent !== undefined && values.sales_measurement_consent !== "Agreed") return null;
+  const salesConsent = values.sales_measurement_consent === "Agreed";
+  const reviewExperience = values.review_experience || "unknown";
+  if (!["unknown", "tried", "not_yet"].includes(reviewExperience)) return null;
+  const salesClickRef = salesConsent && typeof values.sales_click_ref === "string"
+    && /^[A-Za-z0-9_.~=-]{1,4096}$/.test(values.sales_click_ref) ? values.sales_click_ref : "";
   if (turnstileToken.length > 2048 || (measurementSession && !SESSION_ID.test(measurementSession))) return null;
   if (!["external", "internal", "unmeasured"].includes(measurementScope)) return null;
 
@@ -172,7 +182,7 @@ function normalizeFormBody(rawBody) {
     turnstileToken,
     measurementSession,
     measurementScope,
-    adMeasurementConsent,
+    adMeasurementConsent, salesConsent, salesClickRef, reviewExperience,
   };
 }
 
@@ -197,6 +207,8 @@ function buildMessageText(intake, submissionId, submittedAt) {
     `Intent: ${intake.intent}`,
     "Consent: Agreed",
     `Ad measurement: ${intake.adMeasurementConsent ? "Opted in" : "Not opted in"}`,
+    `Sales measurement: ${intake.salesConsent ? "Opted in (sales_v1)" : "Not opted in"}`,
+    ...(intake.intent === "quickstart" ? [`Fictional review (self-reported): ${intake.reviewExperience}`] : []),
     "",
     "Campaign attribution",
     `UTM source: ${intake.attribution.utm_source || "Not provided"}`,
@@ -204,8 +216,8 @@ function buildMessageText(intake, submissionId, submittedAt) {
     `UTM campaign: ${intake.attribution.utm_campaign || "Not provided"}`,
     `UTM term: ${intake.attribution.utm_term || "Not provided"}`,
     `UTM content: ${intake.attribution.utm_content || "Not provided"}`,
-    `Referrer: ${intake.attribution.referrer || "Not provided"}`,
-    `Landing page: ${intake.attribution.landing_page || "Not provided"}`,
+    `Referrer: ${withoutAdReference(intake.attribution.referrer) || "Not provided"}`,
+    `Landing page: ${withoutAdReference(intake.attribution.landing_page) || "Not provided"}`,
     `Source path: ${intake.attribution.source_path || "Not provided"}`,
   ];
 
@@ -351,8 +363,14 @@ async function sendIntakeEmail(
   submittedAt,
   fetchImpl = fetch,
   now = new Date(),
+  sales = null,
 ) {
-  const body = JSON.stringify(buildMessage(intake, submissionId, submittedAt));
+  const message = buildMessage(intake, submissionId, submittedAt);
+  if (sales) {
+    message.ConfigurationSetName = SALES_CONFIGURATION;
+    message.EmailTags = sales;
+  }
+  const body = JSON.stringify(message);
   const signedRequest = await signSesRequest(body, configuration, now);
   const response = await fetchImpl(signedRequest.endpoint, {
     method: "POST",
@@ -495,16 +513,27 @@ export async function onRequestPost(context, runtime = {}) {
   const submissionId = crypto.randomUUID();
   const requestTime = runtime.now ? runtime.now() : new Date();
   const submittedAt = requestTime.toISOString();
+  let session = null;
+  if (intake.measurementScope === "external" && requestMeasurementAllowed(request)) {
+    try { session = await readSession(context.env?.MEASUREMENT_DB, intake.measurementSession, requestTime.getTime()); }
+    catch { console.error("INTAKE_MEASUREMENT_SESSION_UNAVAILABLE"); }
+  }
+  let sales = null;
+  try { sales = await salesTags(intake, session, request, submissionId); }
+  catch { console.error("SALES_MEASUREMENT_UNAVAILABLE"); }
+  const send = (tags) => sendIntakeEmail(intake, sesConfiguration, submissionId, submittedAt,
+    runtime.fetch || fetch, requestTime, tags);
   let delivery;
   try {
-    delivery = await sendIntakeEmail(
-      intake,
-      sesConfiguration,
-      submissionId,
-      submittedAt,
-      runtime.fetch || fetch,
-      requestTime,
-    );
+    delivery = await send(sales);
+    // A definite rejection received no SES message ID. Preserve ordinary intake if
+    // only the optional configuration set or its permissions are unavailable.
+    if (sales && !delivery.accepted && [400, 403, 404].includes(delivery.status)
+        && ["ConfigurationSetDoesNotExist", "ConfigurationSetDoesNotExistException", "NotFoundException",
+            "AccessDeniedException", "BadRequestException"].includes(delivery.errorCode)) {
+      console.error("SALES_MEASUREMENT_CONFIGURATION_REJECTED");
+      delivery = await send(null);
+    }
   } catch (error) {
     console.error("INTAKE_EMAIL_REQUEST_FAILED");
     return fail("delivery-unavailable");
@@ -530,11 +559,6 @@ export async function onRequestPost(context, runtime = {}) {
   let adReceipt = CLEAR_AD_RECEIPT;
   let gaReceipt = null;
   try {
-    let session = null;
-    if (intake.measurementScope === "external" && requestMeasurementAllowed(request)) {
-      try { session = await readSession(context.env?.MEASUREMENT_DB, intake.measurementSession, requestTime.getTime()); }
-      catch { console.error("INTAKE_MEASUREMENT_SESSION_UNAVAILABLE"); }
-    }
     const audience = intake.measurementScope === "internal" ? "internal" : session ? "external" : "unmeasured";
     if (audience === "external" && !intake.email.toLowerCase().endsWith("@digitranshq.com")) {
       if (intake.adMeasurementConsent && intake.intent === "readiness-check") {

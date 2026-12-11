@@ -3,20 +3,26 @@ import { BANK_RECEIPT_PATH } from "./measurement-schema.js";
 // Optional OpenAI Ads measurement. No SDK or ad event loads before consent.
 const PIXEL_ID = "WLmDmui7WhvhS8rnX2p2he";
 const CONSENT_KEY = "digitrust_ad_measurement_consent";
+const LANDING_AND_REQUEST_CONSENT = "landing-and-request";
+const LANDING_PAGE_IDS = new Set(["homepage", "readiness-check", "bank-claim-review"]);
 const RECEIPT_COOKIE = "__Host-digitrust_readiness_conversion";
 const RECEIPT_MAX_AGE_MS = 120000;
 
 function browserAllowed(win) {
   try {
     return ["www.digitranshq.com", "digitranshq.com"].includes(win.location.hostname)
-      && win.navigator.globalPrivacyControl !== true && win.navigator.doNotTrack !== "1"
+      && win.navigator.globalPrivacyControl !== true && win.navigator.doNotTrack !== "1" && win.doNotTrack !== "1"
       && win.navigator.webdriver !== true && win.location.hash !== "#analytics=off"
       && win.localStorage.getItem("digitrust_measurement_excluded") !== "1";
   } catch { return false; }
 }
 
-function hasConsent(win) {
-  try { return win.sessionStorage.getItem(CONSENT_KEY) === "granted"; }
+function hasConsent(win, receiptPage) {
+  try {
+    const choice = win.sessionStorage.getItem(CONSENT_KEY);
+    // An earlier choice covered accepted requests only.
+    return choice === LANDING_AND_REQUEST_CONSENT || (receiptPage && choice === "granted");
+  }
   catch { return false; }
 }
 
@@ -41,6 +47,10 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
   const choice = doc.getElementById("ad_measurement_consent");
   const optOut = doc.getElementById("ad-measurement-opt-out");
   const status = doc.getElementById("ad-measurement-status");
+  const receiptPage = ["/intake-thank-you/", BANK_RECEIPT_PATH].includes(win.location.pathname);
+  const pageId = choice?.dataset?.adLandingPage;
+  const allowed = () => browserAllowed(win) && hasConsent(win, receiptPage);
+  let viewSent = false;
   let initializing;
 
   function revoke() {
@@ -53,13 +63,13 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
   }
 
   async function initialize() {
-    if (!browserAllowed(win) || !hasConsent(win)) return false;
+    if (!allowed()) return false;
     if (!initializing) initializing = (async () => {
       try {
         // Keep the existing server-side regional and bot exclusions.
-        const response = await win.fetch("/api/intake", { credentials: "omit", cache: "no-store" });
+        const response = await win.fetch("/api/intake", { credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer" });
         const config = await response.json();
-        if (!response.ok || config.ad_measurement_allowed !== true || !browserAllowed(win) || !hasConsent(win)) return false;
+        if (!response.ok || config.ad_measurement_allowed !== true || !allowed()) return false;
         if (!win.oaiq) {
           const q = function () { q.q.push(arguments); };
           q.q = [];
@@ -76,26 +86,33 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
     })();
     const ready = await initializing;
     if (!ready) initializing = undefined;
-    return ready && browserAllowed(win) && hasConsent(win);
+    return ready && allowed();
+  }
+
+  async function reportLandingView() {
+    if (!LANDING_PAGE_IDS.has(pageId) || !await initialize() || viewSent) return false;
+    viewSent = true;
+    win.oaiq("measure", "page_viewed", {
+      type: "contents", contents: [{ id: pageId, content_type: "page" }],
+    }, { opt_out: true });
+    return true;
   }
 
   if (choice) {
-    choice.checked = browserAllowed(win) && hasConsent(win);
+    choice.checked = allowed();
     choice.disabled = !browserAllowed(win);
     choice.addEventListener("change", () => {
       if (!choice.checked || !browserAllowed(win)) { revoke(); return; }
-      try { win.sessionStorage.setItem(CONSENT_KEY, "granted"); }
+      try { win.sessionStorage.setItem(CONSENT_KEY, LANDING_AND_REQUEST_CONSENT); }
       catch { choice.checked = false; return; }
       if (status) status.textContent = "Ad measurement is on for this tab.";
-      void initialize();
+      void reportLandingView();
     });
-    if (choice.checked) void initialize();
   }
   optOut?.addEventListener("click", revoke);
   win.addEventListener?.("hashchange", () => { if (!browserAllowed(win)) revoke(); });
 
   async function reportAcceptedRequest() {
-    if (!["/intake-thank-you/", BANK_RECEIPT_PATH].includes(win.location.pathname)) return false;
     const eventId = readReceipt(doc, now());
     clearCookie(doc, RECEIPT_COOKIE); // A reload or direct page visit is not a new lead.
     if (!eventId || !await initialize()) return false;
@@ -103,7 +120,7 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
     return true;
   }
 
-  const result = reportAcceptedRequest();
+  const result = receiptPage ? reportAcceptedRequest() : reportLandingView();
   return { result, revoke };
 }
 

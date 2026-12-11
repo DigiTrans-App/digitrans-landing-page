@@ -70,11 +70,11 @@ Add a separate `MEASUREMENT_DB` D1 binding for each environment and apply [visit
 
 `lead_submitted` remains server-only and occurs only after Turnstile verification and SES acceptance. An accepted inquiry is not a qualified prospect. Its audience is `external` only when an active measured session is present; other inquiries appear separately as `unmeasured` or `internal`. Raw personal form fields and verification tokens never enter aggregate analytics.
 
-### OpenAI Ads readiness-check conversion
+### OpenAI Ads landing pages and readiness-check conversion
 
 The **DigiTrans Website** Web source and **Readiness Check Submitted** conversion use the standard `lead_created` event. The public Pixel ID is in `assets/ad-conversions.js`; no conversion API secret is stored in the browser or repository.
 
-The readiness form offers a separate, optional ad-measurement choice, remembered only for the tab. Until granted, no OpenAI SDK is loaded. Existing GPC/DNT, internal, automation, preview-host and server-side regional/bot exclusions apply. Same-origin campaign links forward an existing `oppref` without adding it to campaign storage or aggregate analytics. The Pixel manages attribution cookies after consent; its automatic advanced matching is explained beside the checkbox and in the privacy notice.
+The homepage and both readiness-check forms offer a separate, optional OpenAI ad-measurement choice for the current tab. An eligible opt-in loads the SDK and sends one `page_viewed` per displayed landing page with a fixed page label and `opt_out: true`. Earlier request-only consent still covers a valid receipt and requires a fresh opt-in for page views. GPC/DNT, internal, automation, preview-host and server-side regional/bot exclusions apply. Same-origin campaign links forward an existing `oppref` without adding it to campaign storage or aggregate analytics. The Pixel manages attribution cookies after consent. The checkbox and privacy notice explain automatic advanced matching.
 
 Only a readiness-check inquiry with explicit ad consent, an active external measured session, successful Turnstile verification and accepted SES delivery receives a two-minute confirmation cookie. DigiTrans work-email submissions are excluded. The thank-you page consumes the receipt once and sends `lead_created` with the submission ID for deduplication and `opt_out: true`. Direct visits, reloads, failed requests, internal tests and other inquiry intents do not create leads. Transport is best effort; no event receipt or ad attribution is claimed from local tests alone. Do not send fabricated production leads to test reporting.
 

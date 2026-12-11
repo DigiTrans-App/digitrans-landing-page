@@ -148,6 +148,16 @@ function setup(win) {
   box.className = "dt-ga4-panel";
   box.setAttribute("aria-label", "Optional website analytics");
   box.innerHTML = '<strong>Optional website analytics</strong><p>May we use Google Analytics to see which pages lead to inquiries? <a href="/privacy/#google-analytics">Privacy details</a></p><div><button type="button" data-choice="yes">Allow</button><button type="button" data-choice="no">Decline</button></div>';
+  const adChoice = doc.getElementById("ad_measurement_consent");
+  if (adChoice && !excluded(win)) {
+    const link = doc.createElement("a");
+    link.href = "#ad_measurement_consent";
+    link.textContent = "OpenAI ad measurement choices";
+    link.addEventListener("click", () => { box.hidden = true; adChoice.focus(); });
+    const paragraph = doc.createElement("p");
+    paragraph.append(link);
+    box.append(paragraph);
+  }
   const choice = cookie(doc, CHOICE);
   box.hidden = ["yes", "no"].includes(choice) || excluded(win);
   doc.body.append(box);

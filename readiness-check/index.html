@@ -6,6 +6,7 @@
   <title>AI Decision Evidence Readiness Check | DigiTrust</title>
   <meta name="description" content="Request a complimentary initial review of one or two AI workflows, with a short written summary of evidence gaps, review responsibilities, and next steps." />
   <link rel="canonical" href="https://www.digitranshq.com/readiness-check/" />
+  <script type="module" src="/assets/ad-conversions.js?v=2"></script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiTrans" />
   <meta property="og:title" content="AI Decision Evidence Readiness Check | DigiTrust" />
@@ -98,7 +99,7 @@
                 <div class="consent"><input id="sales_measurement_consent" name="sales_measurement_consent" type="checkbox" value="Agreed" /><label for="sales_measurement_consent">Allow DigiTrans to connect this inquiry to a later QuickStart request or paid AWS subscription and report an eligible subscription to OpenAI using the ad click reference or a hash of my work email. <a href="/privacy/#sales-measurement">How to withdraw</a>.</label></div>
                 <input type="hidden" name="sales_click_ref" value="" />
               </fieldset>
-                <div class="field full"><div class="consent"><input id="ad_measurement_consent" name="ad_measurement_consent" type="checkbox" value="Agreed" /><label for="ad_measurement_consent">Optional: allow OpenAI ad measurement using cookies, ad click information, and hashed contact information to connect this request to our ads. <a href="/privacy/#ad-measurement">Details and choices</a>.</label></div><p class="field-note" id="ad-measurement-status" aria-live="polite">Your request works whether or not you allow ad measurement.</p></div>
+                <div class="field full"><div class="consent"><input id="ad_measurement_consent" name="ad_measurement_consent" data-ad-landing-page="readiness-check" type="checkbox" value="Agreed" /><span><label for="ad_measurement_consent">Allow OpenAI to measure my landing-page visits and accepted review requests in this tab using cookies, ad click information, and hashed contact details I provide.</label> <a href="/privacy/#ad-measurement">Privacy details</a></span></div><p class="field-note" id="ad-measurement-status" aria-live="polite">Your request works whether or not you allow ad measurement.</p></div>
               </div>
 
               <p class="form-status" id="intake-status" role="alert" hidden></p>
@@ -117,7 +118,6 @@
   <script src="/assets/site.js" defer></script>
   <script type="module" src="/assets/analytics.js"></script>
   <script type="module" src="/assets/intake-verification.js"></script>
-  <script type="module" src="/assets/ad-conversions.js"></script>
   <script type="module" src="/assets/sales-attribution.js"></script>
 </body>
 </html>

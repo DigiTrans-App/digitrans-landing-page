@@ -221,6 +221,31 @@ function buildMessageText(intake, submissionId, submittedAt) {
     `Source path: ${intake.attribution.source_path || "Not provided"}`,
   ];
 
+  if (intake.bankClaim) {
+    lines.push(
+      "",
+      "Written review reply template",
+      "Copy the reply below into a new email to the reviewer, then fill in the findings.",
+      "",
+      "Thank you for sending the vendor claim. Here’s what I found.",
+      "",
+      "Claim and public source",
+      "[Quote the claim and link to the source you reviewed.]",
+      "",
+      "What the evidence supports",
+      "[State what the source establishes for this product or plan.]",
+      "",
+      "What’s still open",
+      "[Identify any missing evidence or limits on what you could verify.]",
+      "",
+      "One question for the vendor",
+      "[Write the question the buyer can send before sign-off.]",
+      "",
+      "If you’d like my team to apply this review to one real workflow, you can request a paid Evidence Packet QuickStart.",
+      "https://www.digitranshq.com/get-started?intent=quickstart#intake",
+    );
+  }
+
   return lines.join("\n");
 }
 

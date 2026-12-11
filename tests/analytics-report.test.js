@@ -68,7 +68,7 @@ test("preview launcher fixes the environment without accepting command-line over
 test("bank referral reporting counts the two measured form stages and the existing accepted lead", async () => {
   const script = await readFile(scriptUrl, "utf8");
   assert.match(script, /blob10 AS bank_entry/);
-  assert.match(script, /"homepage_example", "financial_services", "other_bank_form"/);
+  assert.match(script, /"homepage_hero", "homepage_example", "financial_services", "other_bank_form"/);
   assert.match(script, /"bank_form_viewed", "bank_form_started", "lead_submitted"/);
   assert.match(script, /\$_\.bank_entry -eq \$entry/);
 });

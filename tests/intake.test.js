@@ -628,9 +628,11 @@ test("bank notifications carry the claim, optional date, reply address and actua
     for (const line of [
       "Bank: Fictional Bank", "Full name: Example Reviewer", "Work email: reviewer@example.org",
       "Public vendor claim or link: " + submitted.get("vendor_claim"),
+      "Written review reply template",
       "Decision date: " + (fields.decision_date || "Not provided"),
       "UTM campaign: " + (fields.utm_campaign || "Not provided"),
     ]) assert.ok(lines.includes(line), line);
+    assert.equal(lines.at(-1), "https://www.digitranshq.com/get-started?intent=quickstart#intake");
     assert.equal(points.length, 1);
     assert.equal(points[0].blobs[7], fields.utm_campaign || "none");
     for (const name of ["email", "company", "full_name", "vendor_claim", "decision_date"]) {
@@ -682,6 +684,7 @@ test("only accepted, measured bank requests carry an allowlisted referring link"
     medium: "referral", campaign: "aws-cosell" }, FIXED_TIME.getTime());
   const origin = "https://www.digitranshq.com";
   for (const [landing, expected] of [
+    [origin + "/readiness-check/bank/?entry=homepage_hero", "homepage_hero"],
     [origin + "/readiness-check/bank/?entry=homepage_example", "homepage_example"],
     [origin + "/readiness-check/bank/?entry=financial_services", "financial_services"],
     [origin + "/readiness-check/bank/?utm_source=chatgpt&utm_medium=referral", undefined],

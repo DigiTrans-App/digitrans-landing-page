@@ -6,7 +6,7 @@
   <title>DigiTrans | Adopt AI with Confidence | DigiTrust</title>
   <meta name="description" content="Adopt AI with confidence. DigiTrust connects supporting evidence, human oversight, and recorded outcomes into a reviewable record of AI-assisted decisions." />
   <link rel="canonical" href="https://www.digitranshq.com/" />
-  <script type="module" src="/assets/ad-conversions.js?v=2"></script>
+  <script type="module" src="/assets/ad-conversions.js?v=3"></script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiTrans" />
   <meta property="og:title" content="DigiTrans | Adopt AI with Confidence | DigiTrust" />
@@ -78,6 +78,7 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="/assets/ad-choice.css" />
 </head>
 <body class="launch-body">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -101,7 +102,7 @@
       <div class="navlinks">
         <a href="https://acceptance-controlplane.digitranshq.com/onboarding" rel="noreferrer">Sign in</a>
         <a href="#category">Why DigiTrust</a>
-        <a href="/evidence-assistant/#synthetic-demo">Try the demo</a>
+        <a data-ad-example="demo" href="/evidence-assistant/#synthetic-demo">Try the demo</a>
         <a href="#reference-workflows">Workflows</a>
         <a href="#pilot">Engagements</a>
         <a href="#aws">Buy on AWS</a>
@@ -119,7 +120,15 @@
             <p>Buying or renewing AI for your bank in the next 60 days? Send one public vendor claim. We’ll email you what the evidence supports, what’s missing, and what to ask the vendor.</p>
             <div class="hero-actions">
               <a class="btn primary" href="/readiness-check/bank/?entry=homepage_hero" data-campaign-link data-analytics-placement="hero">Get a free AI vendor claim review</a>
-              <a class="hero-sample-link" href="#sample-evidence-packet" data-analytics-event="trust_record_clicked" data-analytics-placement="hero">See a sample evidence packet</a>
+              <a class="hero-sample-link" data-ad-example="sample" href="#sample-evidence-packet" data-analytics-event="trust_record_clicked" data-analytics-placement="hero">See a sample evidence packet</a>
+            </div>
+          </div>
+          <div class="ad-choice">
+            <input id="ad_measurement_consent" type="checkbox" data-ad-landing-page="homepage" aria-describedby="ad-measurement-details" autocomplete="off" />
+            <div>
+              <label for="ad_measurement_consent">Allow OpenAI ad measurement (optional)</label>
+              <div id="ad-measurement-details">In this tab, OpenAI can measure visits, sample and demo link clicks, form starts and accepted requests. It uses cookies, ad click IDs and hashed contact details you enter. <a href="/privacy/#ad-measurement">Privacy details</a></div>
+              <div id="ad-measurement-status" role="status" aria-live="polite"></div>
             </div>
           </div>
           <p class="launch-copy launch-definition">DigiTrust is an AI Evidence &amp; Assurance platform that helps organizations establish a reviewable chain of evidence, human oversight, and recorded outcomes for AI-assisted decisions.</p>
@@ -192,7 +201,7 @@
           <article class="proof-point"><span>03 / REVIEW RECORD</span><strong>Carry the limits with the result</strong><p>Keep the supporting sources, checks, corrections, and unresolved questions together so the next reviewer can understand the basis and limits of the decision.</p></article>
           <article class="proof-point"><span>04 / OUTCOME</span><strong>Keep uncertain outcomes visible</strong><p>Distinguish completed, blocked, and uncertain actions. Use the saved record to investigate a lost response before considering another attempt.</p></article>
         </div>
-        <p class="sublead">Applied within the models, data sources, roles, and controls agreed for your deployment. <a href="/reference-architecture/" data-campaign-link>Explore how it works</a> or <a href="#sample-evidence-packet" data-analytics-event="trust_record_clicked" data-analytics-placement="content">see a sample evidence packet</a>.</p>
+        <p class="sublead">Applied within the models, data sources, roles, and controls agreed for your deployment. <a href="/reference-architecture/" data-campaign-link>Explore how it works</a> or <a data-ad-example="sample" href="#sample-evidence-packet" data-analytics-event="trust_record_clicked" data-analytics-placement="content">see a sample evidence packet</a>.</p>
       </div>
     </section>
 
@@ -269,7 +278,7 @@
         <p class="reference-note"><strong>Illustrative sample.</strong> All names, sources, and findings are fictional. This is a static example of the record's layout, not a live customer record or a completed production review. It does not approve a vendor or authorize external use.</p>
         <div class="hero-actions">
           <a class="btn primary" href="/readiness-check/bank/?entry=homepage_example" data-campaign-link>Check a vendor claim</a>
-          <a class="btn secondary" href="/evidence-assistant/">Try a guided synthetic example</a>
+          <a class="btn secondary" data-ad-example="demo" href="/evidence-assistant/">Try a guided synthetic example</a>
         </div>
       </div>
     </section>
@@ -279,7 +288,7 @@
         <div class="section-label">DigiTrust Evidence Assistant</div>
         <h2 class="display-heading" id="assistant-title">Try a vendor evidence review in ChatGPT.</h2>
         <p class="intro-copy">Review selected non-sensitive claims and source excerpts, find missing evidence, and check quotations and dates. Start with a synthetic example or confirm which material you permit the Assistant to send to DigiTrans. Results guide human review; the Assistant does not access your customer workspace or approve external use.</p>
-        <div class="hero-actions"><a class="btn primary" href="https://chatgpt.com/plugins/plugin_asdk_app_6a47df86d9c8819189c7b9d6ab4a97bf" target="_blank" rel="noopener noreferrer" data-analytics-event="assistant_directory_clicked" data-analytics-placement="homepage_assistant">Try in ChatGPT</a><a class="btn secondary" href="/evidence-assistant/#synthetic-demo">Follow the synthetic demo</a></div>
+        <div class="hero-actions"><a class="btn primary" href="https://chatgpt.com/plugins/plugin_asdk_app_6a47df86d9c8819189c7b9d6ab4a97bf" target="_blank" rel="noopener noreferrer" data-analytics-event="assistant_directory_clicked" data-analytics-placement="homepage_assistant">Try in ChatGPT</a><a class="btn secondary" data-ad-example="demo" href="/evidence-assistant/#synthetic-demo">Follow the synthetic demo</a></div>
       </div>
     </section>
 
@@ -298,8 +307,8 @@
         <p>In a fictional renewal review, the vendor’s release notes announce an encryption upgrade. The bank asks for dated evidence that identifies the product version and confirms when the upgrade reached the service the bank uses. The reviewer records the vendor’s reply before deciding whether to renew.</p>
         <p>For background on the push to upgrade encryption, read the <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/">December 2 industry statement on post-quantum cryptography</a>.</p>
         <h3 id="try-evidence-assistant">Can we explore the approach before sharing customer data?</h3>
-        <p>Yes. The <a href="/evidence-assistant/#synthetic-demo">DigiTrust Evidence Assistant demo</a> uses a fictional vendor review to show evidence links, findings, limitations, and the human decision still required. The public Assistant does not access private customer workspaces or authorize external use.</p>
-        <div class="hero-actions"><a class="btn primary" href="/get-started?intent=engagement-guidance#intake" data-campaign-link data-analytics-placement="decision_review">Discuss your AI review workflow</a><a class="btn secondary" href="/evidence-assistant/#synthetic-demo">Explore the demo</a></div>
+        <p>Yes. The <a data-ad-example="demo" href="/evidence-assistant/#synthetic-demo">DigiTrust Evidence Assistant demo</a> uses a fictional vendor review to show evidence links, findings, limitations, and the human decision still required. The public Assistant does not access private customer workspaces or authorize external use.</p>
+        <div class="hero-actions"><a class="btn primary" href="/get-started?intent=engagement-guidance#intake" data-campaign-link data-analytics-placement="decision_review">Discuss your AI review workflow</a><a class="btn secondary" data-ad-example="demo" href="/evidence-assistant/#synthetic-demo">Explore the demo</a></div>
       </div>
     </section>
 
@@ -433,7 +442,6 @@
       <div class="footer-brand"><img src="/digitrans-logo.png" alt="DigiTrans logo" width="156" height="45" /><div><strong>DigiTrust</strong><br />Enterprise AI Evidence and Assurance</div></div>
       <div class="footer-copy category-footer-note">DigiTrust records who or what acted, checks the evidence, captures human approval, states known limits, and preserves a complete review history.
         <div class="footer-links"><a href="/financial-services/" data-campaign-link>Financial Services</a><a href="/healthcare/" data-campaign-link>Healthcare</a><a href="/aws-marketplace/" data-campaign-link>Buy on AWS</a><a href="/reference-architecture/" data-campaign-link>How it works</a><a href="/pricing/" data-campaign-link>Engagements</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="mailto:info@digitranshq.com">Contact</a></div>
-        <p><input id="ad_measurement_consent" data-ad-landing-page="homepage" type="checkbox" /> <label for="ad_measurement_consent">Allow OpenAI to measure my landing-page visits and accepted review requests in this tab using cookies, ad click information, and hashed contact details I provide.</label> <a href="/privacy/#ad-measurement">Privacy details</a></p>
         <div style="margin-top:10px">© <span data-current-year>2026</span> DigiTrans LLC.</div>
       </div>
     </div>

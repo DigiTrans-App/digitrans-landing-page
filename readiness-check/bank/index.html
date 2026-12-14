@@ -6,13 +6,14 @@
   <title>Check an AI vendor claim | DigiTrans</title>
   <meta name="description" content="Request a complimentary written review of one public AI vendor claim before your bank buys or renews." />
   <link rel="canonical" href="https://www.digitranshq.com/readiness-check/bank/" />
-  <script type="module" src="/assets/ad-conversions.js?v=2"></script>
+  <script type="module" src="/assets/ad-conversions.js?v=3"></script>
   <meta property="og:title" content="Check an AI vendor claim | DigiTrans" />
   <meta property="og:image" content="https://www.digitranshq.com/assets/digitrans-emblem.png" />
   <meta property="og:image:alt" content="DigiTrans emblem" />
   <link rel="icon" href="/assets/digitrans-emblem.png" />
   <link rel="stylesheet" href="/assets/site.css" />
   <link rel="stylesheet" href="/assets/bank-claim.css?v=20261211" />
+  <link rel="stylesheet" href="/assets/ad-choice.css" />
 </head>
 <body class="bank-page">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -26,8 +27,16 @@
     <header class="bank-intro">
       <h1>Check an AI vendor claim</h1>
       <p>Your AI vendor says it never trains on your prompts. What evidence would you put in the renewal file? Send one public claim for a free written review.</p>
-      <p class="bank-actions"><a class="btn primary" href="#vendor_claim">Start my review</a> <a href="#example">See what a written review looks like.</a></p>
-      <p><a href="/evidence-assistant/#synthetic-demo" data-campaign-link>Try the fictional Vendor Review</a></p>
+      <p class="bank-actions"><a class="btn primary" href="#vendor_claim">Start my review</a> <a data-ad-example="sample" href="#example">See what a written review looks like.</a></p>
+      <p><a data-ad-example="demo" href="/evidence-assistant/#synthetic-demo" data-campaign-link>Try the fictional Vendor Review</a></p>
+      <div class="ad-choice">
+        <input id="ad_measurement_consent" type="checkbox" data-ad-landing-page="bank-claim-review" form="digitrust-intake" name="ad_measurement_consent" value="Agreed" aria-describedby="ad-measurement-details" autocomplete="off" />
+        <div>
+          <label for="ad_measurement_consent">Allow OpenAI ad measurement (optional)</label>
+          <div id="ad-measurement-details">In this tab, OpenAI can measure visits, sample and demo link clicks, form starts and accepted requests. It uses cookies, ad click IDs and hashed contact details you enter. <a href="/privacy/#ad-measurement">Privacy details</a></div>
+          <div id="ad-measurement-status" role="status" aria-live="polite"></div>
+        </div>
+      </div>
     </header>
     <div class="bank-layout">
       <section id="example" class="bank-example" aria-labelledby="example-title">
@@ -80,7 +89,6 @@
                 <div class="consent"><input id="sales_measurement_consent" name="sales_measurement_consent" type="checkbox" value="Agreed" /><label for="sales_measurement_consent">Allow DigiTrans to connect this inquiry to a later QuickStart request or paid AWS subscription and report an eligible subscription to OpenAI using the ad click reference or a hash of my work email. <a href="/privacy/#sales-measurement">How to withdraw</a>.</label></div>
                 <input type="hidden" name="sales_click_ref" value="" />
               </fieldset>
-            <div class="field full"><div class="consent"><input id="ad_measurement_consent" name="ad_measurement_consent" data-ad-landing-page="bank-claim-review" type="checkbox" value="Agreed" /><span><label for="ad_measurement_consent">Allow OpenAI to measure my landing-page visits and accepted review requests in this tab using cookies, ad click information, and hashed contact details I provide.</label> <a href="/privacy/#ad-measurement">Privacy details</a></span></div><p class="field-note" id="ad-measurement-status" aria-live="polite">Your request works whether or not you allow ad measurement.</p></div>
           </div>
           <p class="form-status" id="intake-status" role="alert" hidden></p>
           <div id="intake-verification" aria-label="Spam protection"></div>

@@ -74,7 +74,15 @@ Add a separate `MEASUREMENT_DB` D1 binding for each environment and apply [visit
 
 The **DigiTrans Website** Web source and **Readiness Check Submitted** conversion use the standard `lead_created` event. The public Pixel ID is in `assets/ad-conversions.js`; no conversion API secret is stored in the browser or repository.
 
-The homepage and both readiness-check forms offer a separate, optional OpenAI ad-measurement choice for the current tab. An eligible opt-in loads the SDK and sends one `page_viewed` per displayed landing page with a fixed page label and `opt_out: true`. Earlier request-only consent still covers a valid receipt and requires a fresh opt-in for page views. GPC/DNT, internal, automation, preview-host and server-side regional/bot exclusions apply. Same-origin campaign links forward an existing `oppref` without adding it to campaign storage or aggregate analytics. The Pixel manages attribution cookies after consent. The checkbox and privacy notice explain automatic advanced matching.
+The homepage and both readiness-check pages offer a separate, optional OpenAI ad-measurement choice near the introduction. The checkbox is off by default. On the two forms, its HTML `form` attribute links it to the existing request. Earlier choices still cover valid pending receipts. Visitors must opt in again to allow the expanded scope in this tab.
+
+An eligible opt-in loads the SDK and sends one `page_viewed` per displayed landing page with a fixed page label. Each of the following custom events can fire once per page after consent. All events set `opt_out: true` and exclude raw form values from their payloads.
+
+- `sample_link_clicked` records a click on a fictional sample link.
+- `demo_link_clicked` records a click on a demo link. It does not establish whether the visitor ran the demo.
+- `review_form_started` records the first nonempty edit to a review field. Focus, checkboxes, and hidden fields do not count. Starting a form before consent never produces a form-start event on that page.
+
+The status message reflects SDK availability. Only Ads Manager can confirm receipt. GPC/DNT, internal, automation, preview-host and server-side regional/bot exclusions apply. Same-origin campaign links forward an existing `oppref` without adding it to campaign storage or aggregate analytics. The Pixel manages attribution cookies after consent. The checkbox and privacy notice explain automatic advanced matching.
 
 Only a readiness-check inquiry with explicit ad consent, an active external measured session, successful Turnstile verification and accepted SES delivery receives a two-minute confirmation cookie. DigiTrans work-email submissions are excluded. The thank-you page consumes the receipt once and sends `lead_created` with the submission ID for deduplication and `opt_out: true`. Direct visits, reloads, failed requests, internal tests and other inquiry intents do not create leads. Transport is best effort; no event receipt or ad attribution is claimed from local tests alone. Do not send fabricated production leads to test reporting.
 

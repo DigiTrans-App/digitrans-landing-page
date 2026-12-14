@@ -1,0 +1,22 @@
+.ad-choice {
+  display: flex;
+  gap: .65rem;
+  max-width: 42rem;
+  margin-top: 1.25rem;
+  color: #c3d6e9;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.hero-intro .ad-choice, .page-hero .ad-choice { margin-bottom: 1.25rem; }
+.bank-intro .ad-choice { color: #425466; }
+.ad-choice input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: .125rem 0 0;
+  scroll-margin-top: 8rem;
+}
+.ad-choice label { display: inline-block; font-weight: 650; }
+.ad-choice input:enabled, .ad-choice input:enabled + div label { cursor: pointer; }
+.ad-choice a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
+.ad-choice [role="status"]:not(:empty) { margin-top: .25rem; font-weight: 600; }

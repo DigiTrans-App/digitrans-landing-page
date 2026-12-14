@@ -40,7 +40,7 @@ For each answer, cite the record IDs that support it and name any evidence still
 
 ## Can two teams rely on the same evidence in different ways?
 
-Independent exercise under P1. A reviewer in Lomé can inspect an approval document. A fictional company policy keeps the original in Lomé. A release coordinator in Omaha receives an authenticated statement. Both teams accept the signer’s authority. The statement and the planned change are identical in both runs.
+Independent exercise under P1. A reviewer in Ghana in West Africa can inspect an approval document. A fictional company policy keeps the original in Ghana. A release coordinator in Omaha receives an authenticated statement. Both teams accept the signer’s authority. The statement and the planned change are identical in both runs.
 
 **S1 · Verified statement**  
 The local reviewer verified that the release lead approved revision 7 for up to 5% of production traffic. Omaha is considering revision 7 at 5%. All other release conditions are satisfied.

@@ -3,6 +3,9 @@ import { BANK_CLAIM_PATH, BANK_REVIEWER_CAMPAIGN } from "../../assets/measuremen
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
   const campaign = url.searchParams.get("utm_campaign")?.trim().toLowerCase();
+  // A visitor can choose a general review after arriving through a bank ad.
+  // Keep the original attribution without letting it override that choice.
+  if (url.searchParams.get("review") === "workflow") return next();
   if (!["GET", "HEAD"].includes(request.method) || campaign !== BANK_REVIEWER_CAMPAIGN) return next();
 
   // Serve the pilot form at the approved ad URL so the browser retains its click attribution.

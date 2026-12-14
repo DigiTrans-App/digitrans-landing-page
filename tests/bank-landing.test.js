@@ -37,8 +37,41 @@ test("generic readiness visits and other campaigns use the existing landing", as
   }
 });
 
+const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+
+test("the homepage leads with DigiTrust and lets visitors choose their industry", () => {
+  const home = read("index.html");
+  const hero = home.match(/<section[^>]+aria-labelledby="hero-title"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.match(hero, /Adopt AI with Confidence/);
+  assert.match(hero, /AI Evidence &amp; Assurance/);
+  assert.doesNotMatch(hero, /bank vendor review|for your bank|bank in the next|bank-claim/i);
+  assert.doesNotMatch(home, /href="\/readiness-check\/bank\//);
+  for (const industry of ["financial-services", "healthcare", "government"]) {
+    const destination = 'href="/' + industry + '/" data-campaign-link';
+    assert.ok(hero.indexOf(destination) > hero.indexOf("AI Evidence &amp; Assurance"));
+    assert.ok(hero.indexOf(destination) < hero.indexOf("ad_measurement_consent"));
+  }
+  assert.match(read("financial-services/index.html"), /href="\/readiness-check\/bank\/\?entry=financial_services" data-campaign-link/);
+  assert.match(read("healthcare/index.html"), /intent=healthcare-pilot/);
+});
+
+test("an explicit workflow review wins over a carried bank campaign without losing attribution", async () => {
+  for (const path of ["index.html", "healthcare/index.html", "government/index.html"]) {
+    const links = [...read(path).matchAll(/href="(\/readiness-check\/[^"]*)" data-campaign-link/g)];
+    assert.ok(links.length > 0, path);
+    for (const [, href] of links) {
+      const url = new URL(href, origin);
+      for (const [key, value] of new URL(paidUrl).searchParams) url.searchParams.set(key, value);
+      assert.equal(url.pathname, "/readiness-check/");
+      const request = new Request(url);
+      const response = await onRequest({ request, next: () => new Response("generic form") });
+      assert.equal(await response.text(), "generic form");
+      assert.equal(request.url, url.href);
+    }
+  }
+});
+
 test("the bank form and receipt use the existing readiness and conversion scripts", () => {
-  const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
   const page = read("readiness-check/bank/index.html");
   assert.match(page, /action="\/api\/intake" method="POST"/);
   assert.match(page, /name="intent" id="intent" value="readiness-check" data-fixed-intent/);
@@ -59,9 +92,6 @@ test("the bank form and receipt use the existing readiness and conversion script
   const receipt = read("intake-thank-you/bank/index.html");
   assert.match(receipt, /We received your claim review request/);
   assert.match(receipt, /href="\/get-started\?intent=quickstart#intake"[^>]*>request a paid Evidence Packet QuickStart</);
-  const home = read("index.html");
-  const heroOffer = home.indexOf('href="/readiness-check/bank/?entry=homepage_hero"');
-  assert.ok(heroOffer > home.indexOf('id="hero-title"') && heroOffer < home.indexOf('class="trust-record renewal-example"'));
   for (const markup of [page, receipt]) assert.match(markup, /\/assets\/ad-conversions\.js/);
   assert.equal(normalizePath("/readiness-check/bank/"), "/readiness-check/");
   assert.equal(normalizePath("/intake-thank-you/bank/"), "/intake-thank-you/");

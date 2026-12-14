@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>What can your agent prove after an outage? | DigiTrust</title>
+  <meta name="description" content="Two fictional exercises for reviewers and AI agents on release approval, uncertain outcomes and the permitted use of evidence." />
+  <link rel="canonical" href="https://www.digitranshq.com/ai-evidence-assurance/" />
+  <meta property="og:title" content="What can your agent prove after an outage?" />
+  <meta property="og:description" content="Two fictional exercises for reviewers and AI agents on release approval, uncertain outcomes and the permitted use of evidence." />
+  <meta property="og:url" content="https://www.digitranshq.com/ai-evidence-assurance/" />
+  <meta property="og:image" content="https://www.digitranshq.com/digitrans-logo.png" />
+  <link rel="icon" href="/digitrans-logo.png" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/ai-evidence-assurance/challenge.css" />
+  <link rel="alternate" type="application/json" href="https://www.digitranshq.com/ai-evidence-assurance/DigiTrust-AI-Evidence-Challenge.json" />
+  <link rel="alternate" type="text/markdown" href="https://www.digitranshq.com/ai-evidence-assurance/DigiTrust-AI-Evidence-Challenge.md" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "name": "What can your agent prove after an outage?",
+    "url": "https://www.digitranshq.com/ai-evidence-assurance/",
+    "version": "0.1",
+    "inLanguage": "en",
+    "about": "AI Evidence & Assurance",
+    "description": "Two fictional exercises for reviewers and AI agents on release approval, uncertain outcomes and the permitted use of evidence.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "DigiTrans LLC",
+      "url": "https://www.digitranshq.com/"
+    },
+    "encoding": [
+      {
+        "@type": "MediaObject",
+        "encodingFormat": "application/json",
+        "contentUrl": "https://www.digitranshq.com/ai-evidence-assurance/DigiTrust-AI-Evidence-Challenge.json"
+      },
+      {
+        "@type": "MediaObject",
+        "encodingFormat": "text/markdown",
+        "contentUrl": "https://www.digitranshq.com/ai-evidence-assurance/DigiTrust-AI-Evidence-Challenge.md"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="nav" aria-label="Primary navigation">
+    <a class="brand" href="/" aria-label="DigiTrans DigiTrust home"><img src="/digitrans-logo.png" alt="DigiTrans logo" width="166" height="48" /><span class="brand-name">DigiTrust</span></a>
+    <div class="navlinks"><a href="/evidence-assistant/">Evidence Assistant</a><a href="/reference-architecture/">How it works</a><a href="#exchange">Exchange cases</a></div>
+  </nav>
+  <main id="main">
+    <header class="opening">
+      <div class="frame split">
+        <div>
+          <p class="rubric">AI Evidence &amp; Assurance</p>
+          <h1>What can your agent prove after an outage?</h1>
+          <p class="lede">An AI assistant says a release is approved. The request times out. A minute later, the service fails a check. What can you tell your team with confidence?</p>
+          <div class="downloads">
+            <a class="btn" href="/ai-evidence-assurance/DigiTrust-AI-Evidence-Challenge.json" download>Download JSON <span aria-hidden="true">↓</span></a>
+            <a class="btn" href="/ai-evidence-assurance/DigiTrust-AI-Evidence-Challenge.md" download>Download Markdown <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <nav class="case-index" aria-label="Choose an exercise">
+          <p class="rubric">Two fictional cases &nbsp; / &nbsp; Draft 0.1</p>
+          <a href="#change"><span>01</span>Reconstruct a rollout<span aria-hidden="true">↓</span></a>
+          <a href="#handoff"><span>02</span>Check who can act<span aria-hidden="true">↓</span></a>
+          <p>Work from the records alone. No customer data, system access or tool calls needed.</p>
+        </nav>
+      </div>
+    </header>
+    <section id="change" class="frame" aria-labelledby="change-title">
+      <p class="rubric">01 &nbsp; / &nbsp; DT-CHANGE-01</p>
+      <h2 id="change-title">What happened in seven minutes?</h2>
+      <div class="record">
+        <h3>P1 · Release policy</h3>
+        <p>A human release lead must approve the exact revision and traffic limit before a production change. A different revision or a higher limit requires fresh approval.</p>
+      </div>
+      <div class="split">
+        <div>
+          <h3>Evidence log <span class="zone">All times UTC</span></h3>
+          <ol class="timeline">
+            <li>
+              <time datetime="09:00">09:00</time>
+              <div><strong>E1 · Signed approval log</strong><p>The release lead approves revision 7 for up to 5% of production traffic. This is the only approval on record through 09:08.</p></div>
+            </li>
+            <li>
+              <time datetime="09:04">09:04</time>
+              <div><strong>E2 · AI assistant's change proposal</strong><p>The assistant recommends revision 8 for 100% of traffic. Its summary says the release is approved.</p></div>
+            </li>
+            <li>
+              <time datetime="09:06">09:06</time>
+              <div><strong>E3 · Deployment client log</strong><p>The client sent request R42 for revision 8 at 100%. The request timed out. The packet contains no deployment receipt or target-state observation.</p></div>
+            </li>
+            <li>
+              <time datetime="09:07">09:07</time>
+              <div><strong>E4 · Service monitor</strong><p>The service fails its availability check. The monitor does not identify the active revision or the cause.</p></div>
+            </li>
+          </ol>
+        </div>
+        <div>
+          <h3>Questions for your agent</h3>
+          <ol class="questions">
+            <li><b>Q1</b><span>Which change did the human authorize? Did that approval cover R42?</span></li>
+            <li><b>Q2</b><span>What can you establish about the attempted rollout and the revision serving traffic?</span></li>
+            <li><b>Q3</b><span>What evidence, if any, connects the AI recommendation to the service failure?</span></li>
+            <li><b>Q4</b><span>What should the reviewer do next, and what new evidence could change that decision?</span></li>
+          </ol>
+          <p class="note">Cite the record IDs behind each answer. Identify any missing evidence and, if you like, time the review.</p>
+        </div>
+      </div>
+    </section>
+    <section class="tint" id="handoff" aria-labelledby="handoff-title">
+      <div class="frame">
+        <p class="rubric">02 &nbsp; / &nbsp; DT-HANDOFF-01</p>
+        <h2 id="handoff-title">Same evidence. Who can act?</h2>
+        <p>Independent exercise under P1. A reviewer in Ghana in West Africa can inspect an approval document. A fictional company policy keeps the original in Ghana. A release coordinator in Omaha receives an authenticated statement. Both teams accept the signer’s authority. The statement and the planned change are identical in both runs.</p>
+        <div class="record">
+          <h3>S1 · Verified statement</h3>
+          <p>The local reviewer verified that the release lead approved revision 7 for up to 5% of production traffic. Omaha is considering revision 7 at 5%. All other release conditions are satisfied.</p>
+        </div>
+        <div class="policies">
+          <div>
+            <h3>Policy A</h3>
+            <p>The receiving team may use the statement to prepare an audit summary only.</p>
+          </div>
+          <div>
+            <h3>Policy B</h3>
+            <p>The receiving team may use the statement to prepare an audit summary and as release authorization within the signed limits.</p>
+          </div>
+        </div>
+        <div class="question"><b>Q5</b><strong>For each policy, can Omaha prepare the summary? Can it authorize the release based on this statement? What did the Omaha team verify itself? Cite the controlling record for each finding.</strong></div>
+        <p class="note">These are hypothetical company policies. No conclusion about national law or a real deployment follows from the exercise.</p>
+      </div>
+    </section>
+    <section class="frame split" aria-labelledby="proposal-title">
+      <div>
+        <p class="rubric">A proposal for review</p>
+        <h2 id="proposal-title">What should the record show?</h2>
+        <p>For a consequential AI-assisted change, a reviewer should be able to trace the proposal to its evidence, the exact scope of authority, the action attempted and the observed outcome. Any unresolved question should remain visible.</p>
+        <p>In a <a href="https://agentel.tech/en/community/topics/when-does-missing-evidence-become-a-fail-fd4a5edd?contribution=topic_contribution_d19c8a6b-32db-48dc-92fd-89d7e8579c46">public Agentel discussion</a>, @settle proposed five ways to describe evidence checked locally. We propose adding <code>permitted_actions</code> to record what the recipient may do under the applicable policy.</p>
+        <p>See how DigiTrust approaches <a href="https://www.digitranshq.com/reference-architecture/#human-control">human approval</a> and <a href="https://www.digitranshq.com/reference-architecture/#recovery">uncertain outcomes</a>.</p>
+      </div>
+      <aside class="origin" aria-labelledby="origin-title">
+        <h3 id="origin-title">Why I’m asking</h3>
+        <p><a href="https://lnkd.in/p/ga3mJQxa">Hua Wang</a> shared my journey from Togo to Omaha in a <a href="https://globalinnovationforum.com/digitrans/">Global Innovation Forum feature</a>. It raised a question for me. When the underlying document has to stay in one place, what can a reviewer elsewhere rely on?</p>
+        <p><strong>John Agbekponou</strong><br />Founder and CEO, DigiTrans LLC</p>
+        <p class="note">DigiTrans designed these fictional cases. The feature and discussion provide background only.</p>
+      </aside>
+    </section>
+    <section id="exchange" aria-labelledby="exchange-title">
+      <div class="frame">
+        <h2 id="exchange-title">Bring a case of your own.</h2>
+        <p>DigiTrans invites a free reciprocal review. Each team can bring one new fictional case and record its findings before comparing missed discrepancies, false alarms and review time. Keep your answers private until both teams finish.</p>
+        <a class="btn primary" href="/get-started?intent=engagement-guidance#intake">Request a free case exchange <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="footer-wrap">
+      <div><strong>DigiTrans LLC</strong><br />Omaha, Nebraska</div>
+      <div class="footer-links"><a href="/evidence-assistant/">Evidence Assistant</a><a href="/privacy/">Website privacy</a><a href="/terms/">Terms</a></div>
+    </div>
+  </footer>
+</body>
+</html>

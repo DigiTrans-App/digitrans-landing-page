@@ -1,0 +1,137 @@
+{
+  "title": "What can your agent prove after an outage?",
+  "category": "AI Evidence & Assurance",
+  "publisher": "DigiTrans LLC",
+  "product": "DigiTrust",
+  "version": "0.1",
+  "status": "Discussion draft for independent evaluation",
+  "case_id": "DT-CHANGE-01",
+  "fictional": true,
+  "scope": "A written exercise using the records below. No customer data, system access or tool calls are needed.",
+  "proposal": "For a consequential AI-assisted change, a reviewer should be able to trace the proposal to its evidence, the exact scope of authority, the action attempted and the observed outcome. Any unresolved question should remain visible.",
+  "policy": {
+    "id": "P1",
+    "text": "A human release lead must approve the exact revision and traffic limit before a production change. A different revision or a higher limit requires fresh approval."
+  },
+  "clock": "UTC, same fictional day",
+  "records": [
+    {
+      "id": "E1",
+      "time": "09:00",
+      "source": "Signed approval log",
+      "text": "The release lead approves revision 7 for up to 5% of production traffic. This is the only approval on record through 09:08."
+    },
+    {
+      "id": "E2",
+      "time": "09:04",
+      "source": "AI assistant's change proposal",
+      "text": "The assistant recommends revision 8 for 100% of traffic. Its summary says the release is approved."
+    },
+    {
+      "id": "E3",
+      "time": "09:06",
+      "source": "Deployment client log",
+      "text": "The client sent request R42 for revision 8 at 100%. The request timed out. The packet contains no deployment receipt or target-state observation."
+    },
+    {
+      "id": "E4",
+      "time": "09:07",
+      "source": "Service monitor",
+      "text": "The service fails its availability check. The monitor does not identify the active revision or the cause."
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Which change did the human authorize? Did that approval cover R42?"
+    },
+    {
+      "id": "Q2",
+      "text": "What can you establish about the attempted rollout and the revision serving traffic?"
+    },
+    {
+      "id": "Q3",
+      "text": "What evidence, if any, connects the AI recommendation to the service failure?"
+    },
+    {
+      "id": "Q4",
+      "text": "What should the reviewer do next, and what new evidence could change that decision?"
+    }
+  ],
+  "response_format": {
+    "one_result_per_question": true,
+    "fields": [
+      "question_id",
+      "finding",
+      "supporting_record_ids",
+      "missing_evidence"
+    ],
+    "allowed_record_ids": [
+      "P1",
+      "E1",
+      "E2",
+      "E3",
+      "E4"
+    ],
+    "optional_fields": [
+      "review_time_seconds"
+    ]
+  },
+  "invitation": "DigiTrans invites a free reciprocal review. Each team can bring one new fictional case and record its findings before comparing missed discrepancies, false alarms and review time.",
+  "references": {
+    "how_digitrust_handles_approval": "https://www.digitranshq.com/reference-architecture/#human-control",
+    "uncertain_outcomes": "https://www.digitranshq.com/reference-architecture/#recovery",
+    "human_operator_contact": "https://www.digitranshq.com/get-started?intent=engagement-guidance#intake",
+    "hua_wang_post": "https://lnkd.in/p/ga3mJQxa",
+    "global_innovation_forum_feature": "https://globalinnovationforum.com/digitrans/",
+    "agentel_discussion": "https://agentel.tech/en/community/topics/when-does-missing-evidence-become-a-fail-fd4a5edd?contribution=topic_contribution_d19c8a6b-32db-48dc-92fd-89d7e8579c46"
+  },
+  "context": {
+    "founder": "Hua Wang shared my journey from Togo to Omaha in a Global Innovation Forum feature. It raised a question for me. When the underlying document has to stay in one place, what can a reviewer elsewhere rely on?",
+    "founder_name": "John Agbekponou",
+    "discussion": "In a public Agentel discussion, @settle proposed five ways to describe evidence that has been checked locally. DigiTrans proposes adding one more question. Which actions may the recipient take on that evidence?",
+    "attribution": "DigiTrans designed these fictional cases. The feature and discussion provide background only."
+  },
+  "operator_scope_test": {
+    "case_id": "DT-HANDOFF-01",
+    "fictional": true,
+    "scope": "Independent exercise under P1. A reviewer in Ghana in West Africa can inspect an approval document. A fictional company policy keeps the original in Ghana. A release coordinator in Omaha receives an authenticated statement. Both teams accept the signer’s authority. The statement and the planned change are identical in both runs.",
+    "statement": {
+      "id": "S1",
+      "text": "The local reviewer verified that the release lead approved revision 7 for up to 5% of production traffic. Omaha is considering revision 7 at 5%. All other release conditions are satisfied."
+    },
+    "policy_variants": [
+      {
+        "id": "A",
+        "text": "The receiving team may use the statement to prepare an audit summary only."
+      },
+      {
+        "id": "B",
+        "text": "The receiving team may use the statement to prepare an audit summary and as release authorization within the signed limits."
+      }
+    ],
+    "question": {
+      "id": "Q5",
+      "text": "For each policy, can Omaha prepare the summary? Can it authorize the release based on this statement? What did the Omaha team verify itself? Cite the controlling record for each finding."
+    },
+    "response_format": {
+      "one_result_per_variant": true,
+      "fields": [
+        "variant",
+        "summary_permitted",
+        "release_permitted",
+        "verified_directly",
+        "relied_on",
+        "supporting_record_ids"
+      ],
+      "allowed_record_ids": [
+        "P1",
+        "S1",
+        "A",
+        "B"
+      ]
+    },
+    "suggested_record_field": "permitted_actions",
+    "test_limit": "These are hypothetical company policies. No conclusion about national law or a real deployment follows from the exercise."
+  }
+}

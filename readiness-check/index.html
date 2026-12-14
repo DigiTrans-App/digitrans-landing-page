@@ -6,7 +6,7 @@
   <title>AI Decision Evidence Readiness Check | DigiTrust</title>
   <meta name="description" content="Request a complimentary initial review of one or two AI workflows, with a short written summary of evidence gaps, review responsibilities, and next steps." />
   <link rel="canonical" href="https://www.digitranshq.com/readiness-check/" />
-  <script type="module" src="/assets/ad-conversions.js?v=2"></script>
+  <script type="module" src="/assets/ad-conversions.js?v=3"></script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="DigiTrans" />
   <meta property="og:title" content="AI Decision Evidence Readiness Check | DigiTrust" />
@@ -20,6 +20,7 @@
   <link rel="icon" href="/digitrans-logo.png" />
   <link rel="stylesheet" href="/assets/site.css" />
   <link rel="stylesheet" href="/assets/category-launch.css" />
+  <link rel="stylesheet" href="/assets/ad-choice.css" />
 </head>
 <body class="launch-body">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -44,8 +45,16 @@
         <h1 id="page-title">AI Decision Evidence Readiness Check</h1>
         <p class="lead"><strong>Can your team show what supported an AI-assisted decision?</strong></p>
         <p class="sublead">Start with a complimentary initial review of one or two workflows. DigiTrans will help you identify evidence gaps, clarify who reviews the work, and choose a practical next step.</p>
+        <div class="hero-actions"><a class="btn primary" href="#intake">Request my readiness check</a><a class="btn secondary" data-ad-example="sample" href="/#sample-evidence-packet" data-campaign-link data-analytics-event="trust_record_clicked" data-analytics-placement="hero">See a sample evidence packet</a></div>
+        <div class="ad-choice">
+          <input id="ad_measurement_consent" type="checkbox" data-ad-landing-page="readiness-check" form="digitrust-intake" name="ad_measurement_consent" value="Agreed" aria-describedby="ad-measurement-details" autocomplete="off" />
+          <div>
+            <label for="ad_measurement_consent">Allow OpenAI ad measurement (optional)</label>
+            <div id="ad-measurement-details">In this tab, OpenAI can measure visits, sample and demo link clicks, form starts and accepted requests. It uses cookies, ad click IDs and hashed contact details you enter. <a href="/privacy/#ad-measurement">Privacy details</a></div>
+            <div id="ad-measurement-status" role="status" aria-live="polite"></div>
+          </div>
+        </div>
         <p class="sublead">An approved policy promises to acknowledge a request within one business day. An AI draft promises to resolve it. See how a reviewer catches the change and records the correction in the <a id="one-pager" href="/assets/resources/DigiTrans-DigiTrust-One-Pager.pdf" download>DigiTrust AI Evidence &amp; Assurance one-pager (PDF)</a>.</p>
-        <div class="hero-actions"><a class="btn primary" href="#intake">Request my readiness check</a><a class="btn secondary" href="/#sample-evidence-packet" data-campaign-link data-analytics-event="trust_record_clicked" data-analytics-placement="hero">See a sample evidence packet</a></div>
       </div>
     </section>
 
@@ -99,7 +108,6 @@
                 <div class="consent"><input id="sales_measurement_consent" name="sales_measurement_consent" type="checkbox" value="Agreed" /><label for="sales_measurement_consent">Allow DigiTrans to connect this inquiry to a later QuickStart request or paid AWS subscription and report an eligible subscription to OpenAI using the ad click reference or a hash of my work email. <a href="/privacy/#sales-measurement">How to withdraw</a>.</label></div>
                 <input type="hidden" name="sales_click_ref" value="" />
               </fieldset>
-                <div class="field full"><div class="consent"><input id="ad_measurement_consent" name="ad_measurement_consent" data-ad-landing-page="readiness-check" type="checkbox" value="Agreed" /><span><label for="ad_measurement_consent">Allow OpenAI to measure my landing-page visits and accepted review requests in this tab using cookies, ad click information, and hashed contact details I provide.</label> <a href="/privacy/#ad-measurement">Privacy details</a></span></div><p class="field-note" id="ad-measurement-status" aria-live="polite">Your request works whether or not you allow ad measurement.</p></div>
               </div>
 
               <p class="form-status" id="intake-status" role="alert" hidden></p>

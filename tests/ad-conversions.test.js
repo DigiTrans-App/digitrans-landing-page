@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CONSENT_KEY, RECEIPT_COOKIE, PIXEL_ID, setupAdConversions } from "../assets/ad-conversions.js";
+import { CONSENT_KEY, ACTION_CONSENT, RECEIPT_COOKIE, PIXEL_ID, setupAdConversions } from "../assets/ad-conversions.js";
 
 const NOW = 1794750000000;
 const ID = "12345678-1234-4123-8123-123456789abc";
@@ -13,17 +13,19 @@ function browser({ receipt = `${ID}.${NOW}`, consent = true, path = "/intake-tha
   const cookies = new Map(receipt ? [[RECEIPT_COOKIE, receipt]] : []);
   const scripts = []; const requests = []; const listeners = {};
   const choice = { checked: false, disabled: false, dataset: { adLandingPage: pageId }, addEventListener: (name, fn) => { listeners[name] = fn; } };
+  if (pageId && pageId !== "homepage") choice.form = { addEventListener: choice.addEventListener };
   const status = { textContent: "" };
   const win = {
     location: new URL(`https://www.digitranshq.com${path}`), navigator: {}, localStorage: storage(), sessionStorage: storage(),
-    addEventListener: () => {},
+    addEventListener: choice.addEventListener,
     fetch: async (...args) => { requests.push(args); return Response.json({ ad_measurement_allowed: true }); },
   };
-  if (consent) win.sessionStorage.setItem(CONSENT_KEY, consent === true ? "landing-and-request" : consent);
+  if (consent) win.sessionStorage.setItem(CONSENT_KEY, consent === true ? ACTION_CONSENT : consent);
   const doc = {
     get cookie() { return [...cookies].map(([key, value]) => `${key}=${value}`).join("; "); },
     set cookie(value) { const [pair] = value.split(";"); const index = pair.indexOf("="); const key = pair.slice(0, index); if (value.includes("Max-Age=0")) cookies.delete(key); else cookies.set(key, pair.slice(index + 1)); },
-    head: { appendChild: (node) => scripts.push(node) }, createElement: () => ({}),
+    addEventListener: choice.addEventListener,
+    head: { appendChild: (node) => { scripts.push(node); queueMicrotask(node.onload); } }, createElement: () => ({}),
     getElementById: (id) => id === "ad_measurement_consent" && pageId ? choice : id === "ad-measurement-status" ? status : null,
   };
   return { win, doc, scripts, requests, choice, listeners, cookies, status };
@@ -93,12 +95,12 @@ test("the landing checkbox grants and revokes measurement without repeating the 
   const state = setupAdConversions(b.win, b.doc, () => NOW);
   await state.result;
   assert.equal(b.choice.checked, false); assert.equal(b.scripts.length, 0); assert.equal(b.requests.length, 0);
-  b.choice.checked = true; b.listeners.change(); b.listeners.change(); await new Promise((done) => setImmediate(done));
-  assert.equal(b.scripts.length, 1); assert.equal(b.win.sessionStorage.getItem(CONSENT_KEY), "landing-and-request");
-  b.choice.checked = false; b.listeners.change();
+  b.choice.checked = true; b.listeners.change({ isTrusted: true }); b.listeners.change({ isTrusted: true }); await new Promise((done) => setImmediate(done));
+  assert.equal(b.scripts.length, 1); assert.equal(b.win.sessionStorage.getItem(CONSENT_KEY), ACTION_CONSENT);
+  b.choice.checked = false; b.listeners.change({ isTrusted: true });
   assert.equal(b.win.sessionStorage.getItem(CONSENT_KEY), null);
   assert.deepEqual([...b.win.oaiq.q.at(-1)], ["consent", false]);
-  b.choice.checked = true; b.listeners.change(); await new Promise((done) => setImmediate(done));
+  b.choice.checked = true; b.listeners.change({ isTrusted: true }); await new Promise((done) => setImmediate(done));
   assert.equal(b.scripts.length, 1);
   assert.deepEqual([...b.win.oaiq.q.at(-1)], ["consent", true]);
   assert.deepEqual(b.win.oaiq.q.filter((args) => args[0] === "measure").map((args) => args[1]), ["page_viewed"]);
@@ -116,6 +118,13 @@ test("each deployed landing template queues a single view with only its fixed pa
     const input = html.match(/<input\b[^>]*id="ad_measurement_consent"[^>]*>/)?.[0] || "";
     assert.ok(input.includes(`data-ad-landing-page="${pageId}"`));
     assert.doesNotMatch(input, /\b(?:checked|required)\b/);
+    assert.equal(html.match(/id="ad_measurement_consent"/g)?.length, 1);
+    assert.ok(html.indexOf(input) < html.indexOf(pageId === "homepage" ? "<aside " : "<form "));
+    assert.match(html, /data-ad-example="sample"/);
+    if (pageId !== "homepage") {
+      assert.match(input, /form="digitrust-intake"/);
+      assert.match(input, /name="ad_measurement_consent" value="Agreed"/);
+    }
     const b = browser({ path, pageId, receipt: "" });
     assert.equal(await setupAdConversions(b.win, b.doc).result, true);
     assert.equal(b.scripts.length, 1);
@@ -146,4 +155,129 @@ test("the bank receipt reports the existing event once, only with consent and a 
     assert.equal(measures.length, Number(expected));
     if (expected) assert.equal(measures[0][1], "lead_created");
   }
+});
+
+const tick = () => new Promise((done) => setImmediate(done));
+const input = (b, name, value, isTrusted = true) => b.listeners.input({ isTrusted, target: { name, value } });
+const click = (b, adExample, isTrusted = true, defaultPrevented = false) => b.listeners.click({
+  isTrusted, defaultPrevented, target: { closest: () => ({ dataset: { adExample } }) },
+});
+const events = (b) => (b.win.oaiq?.q || []).filter((args) => args[0] === "measure").map((args) => [...args]);
+
+test("old landing grants do not authorize an expanded scope and still cover a pending receipt", async () => {
+  const b = browser({ pageId: "readiness-check", path: "/readiness-check/", consent: "landing-and-request" });
+  assert.equal(await setupAdConversions(b.win, b.doc).result, false);
+  assert.equal(b.choice.checked, false);
+  input(b, "email", "example@example.invalid");
+  click(b, "demo");
+  assert.equal(b.requests.length, 0);
+  b.choice.checked = true;
+  b.listeners.change({ isTrusted: true });
+  await tick();
+  input(b, "company", "Example");
+  await tick();
+  assert.deepEqual(events(b).map((e) => e[1]), ["page_viewed"]);
+  const receipt = browser({ consent: "landing-and-request" });
+  assert.equal(await setupAdConversions(receipt.win, receipt.doc, () => NOW).result, true);
+  assert.equal(events(receipt)[0][1], "lead_created");
+});
+
+test("only genuine clicks and the first real edit produce fixed opt-out events on either form", async () => {
+  for (const pageId of ["bank-claim-review", "readiness-check"]) {
+    const b = browser({ pageId, path: "/readiness-check/", receipt: "" });
+    assert.equal(await setupAdConversions(b.win, b.doc).result, true);
+    for (const name of ["consent", "ad_measurement_consent", "sales_measurement_consent", "utm_campaign", "website_check"]) {
+      input(b, name, "Agreed");
+    }
+    input(b, "email", "  ");
+    input(b, "email", "example@example.invalid", false);
+    click(b, "demo", false);
+    click(b, "sample", true, true);
+    click(b, "unexpected");
+    await tick();
+    assert.equal(events(b).length, 1);
+    input(b, pageId === "bank-claim-review" ? "vendor_claim" : "workflow_type", "Fictional review");
+    input(b, "email", "example@example.invalid");
+    for (const action of ["demo", "demo", "sample", "sample"]) click(b, action);
+    await tick();
+    assert.deepEqual(events(b).slice(1), ["review_form_started", "demo_link_clicked", "sample_link_clicked"]
+      .map((name) => ["measure", "custom", { type: "custom" }, { custom_event_name: name, opt_out: true }]));
+  }
+});
+
+test("a blocked SDK never reports a view or active status and a fresh opt-in can retry", async () => {
+  const b = browser({ pageId: "homepage", path: "/" });
+  const success = b.doc.head.appendChild;
+  b.doc.head.appendChild = (node) => queueMicrotask(node.onerror);
+  const state = setupAdConversions(b.win, b.doc);
+  assert.equal(await state.result, false);
+  assert.match(b.status.textContent, /unavailable/);
+  click(b, "demo");
+  await tick();
+  assert.deepEqual(events(b), []);
+  state.revoke();
+  b.doc.head.appendChild = success;
+  b.choice.checked = true;
+  b.listeners.change({ isTrusted: true });
+  await tick();
+  assert.equal(events(b).length, 1);
+  assert.match(b.status.textContent, /is on/);
+});
+
+test("withdrawal while the SDK loads discards all pending actions and later clicks", async () => {
+  const b = browser({ pageId: "bank-claim-review", path: "/readiness-check/bank/" });
+  b.doc.head.appendChild = (node) => b.scripts.push(node);
+  const state = setupAdConversions(b.win, b.doc);
+  await tick();
+  assert.doesNotMatch(b.status.textContent, /is on/);
+  input(b, "vendor_claim", "Fictional");
+  click(b, "demo");
+  b.listeners.reset();
+  b.scripts[0].onload();
+  assert.equal(await state.result, false);
+  click(b, "sample");
+  await tick();
+  assert.deepEqual(events(b), []);
+  assert.equal(b.choice.checked, false);
+  assert.equal(b.win.sessionStorage.getItem(CONSENT_KEY), null);
+});
+
+test("back navigation respects withdrawal on the privacy page", async () => {
+  const b = browser({ pageId: "homepage", path: "/" });
+  await setupAdConversions(b.win, b.doc).result;
+  b.win.sessionStorage.removeItem(CONSENT_KEY);
+  b.listeners.pageshow({ persisted: true });
+  click(b, "sample");
+  await tick();
+  assert.equal(b.choice.checked, false);
+  assert.deepEqual([...b.win.oaiq.q.at(-1)], ["consent", false]);
+  assert.deepEqual(events(b).map((e) => e[1]), ["page_viewed"]);
+});
+
+test("untrusted grants and blocked storage cannot initialize measurement", async () => {
+  const b = browser({ pageId: "homepage", path: "/", consent: false });
+  await setupAdConversions(b.win, b.doc).result;
+  b.choice.checked = true;
+  b.listeners.change({ isTrusted: false });
+  assert.equal(b.choice.checked, false);
+  b.win.sessionStorage.setItem = () => { throw Error("blocked"); };
+  b.choice.checked = true;
+  b.listeners.change({ isTrusted: true });
+  assert.match(b.status.textContent, /cannot save/);
+  assert.equal(b.choice.checked, false);
+  assert.equal(b.requests.length, 0);
+});
+
+test("internal exclusion set in another tab stops an opted-in page", async () => {
+  const b = browser({ pageId: "homepage", path: "/" });
+  await setupAdConversions(b.win, b.doc).result;
+  b.win.localStorage.setItem("digitrust_measurement_excluded", "1");
+  b.listeners.storage({ key: "digitrust_measurement_excluded" });
+  click(b, "demo");
+  await tick();
+  assert.equal(b.choice.disabled, true);
+  assert.equal(b.choice.checked, false);
+  assert.equal(b.win.sessionStorage.getItem(CONSENT_KEY), null);
+  assert.deepEqual([...b.win.oaiq.q.at(-1)], ["consent", false]);
+  assert.deepEqual(events(b).map((e) => e[1]), ["page_viewed"]);
 });

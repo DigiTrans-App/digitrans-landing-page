@@ -445,6 +445,8 @@ function intakeFailureResponse(request, status, form) {
   const intents = form.getAll("intent");
   const readiness = intents.length === 1 && intents[0] === "readiness-check";
   const params = new URLSearchParams({ status });
+  // Keep the paid request type on retries even when the browser blocks storage.
+  if (intents.length === 1 && intents[0] === "quickstart") params.set("intent", "quickstart");
   let path = readiness ? "/readiness-check/" : "/get-started";
   if (readiness && form.get("form_variant") === "bank-claim") {
     path = BANK_CLAIM_PATH;

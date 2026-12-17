@@ -3,6 +3,7 @@ import { BANK_RECEIPT_PATH } from "./measurement-schema.js";
 // Optional OpenAI Ads measurement. No SDK or ad event loads before consent.
 const PIXEL_ID = "WLmDmui7WhvhS8rnX2p2he";
 const CONSENT_KEY = "digitrust_ad_measurement_consent";
+const INQUIRY_KEY = "digitrust_inquiry_ad_once";
 const ACTION_CONSENT = "landing-actions-and-request";
 const REVIEW_FIELDS = new Set([
   "full_name", "email", "company", "role", "workflow_type", "business_goal", "vendor_claim", "decision_date",
@@ -38,10 +39,11 @@ function clearCookie(doc, name) {
   }
 }
 
-function readReceipt(doc, now) {
+function readReceipt(doc, now, inquiry = false) {
   const value = doc.cookie.split(";").map((part) => part.trim())
     .find((part) => part.startsWith(`${RECEIPT_COOKIE}=`))?.slice(RECEIPT_COOKIE.length + 1);
-  const match = /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.(\d{13})$/.exec(value || "");
+  if (!value || inquiry !== value.startsWith("inquiry.")) return null;
+  const match = /^([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\.(\d{13})$/.exec(inquiry ? value.slice("inquiry.".length) : value);
   if (!match || now < Number(match[2]) || now - Number(match[2]) > RECEIPT_MAX_AGE_MS) return null;
   return match[1];
 }
@@ -52,7 +54,34 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
   const status = doc.getElementById("ad-measurement-status");
   const receiptPage = ["/intake-thank-you/", BANK_RECEIPT_PATH].includes(win.location.pathname);
   const pageId = choice?.dataset?.adLandingPage;
-  const allowed = () => browserAllowed(win) && hasConsent(win, receiptPage);
+  // A landing-page grant never authorizes a general inquiry, or vice versa.
+  const inquiry = doc.getElementById("inquiry-ad-choice");
+  const inquiryBox = doc.getElementById("inquiry-measurement");
+  function forgetInquiry() {
+    try { win.sessionStorage.removeItem(INQUIRY_KEY); } catch { /* No optional storage. */ }
+  }
+  if (inquiry && inquiryBox && inquiry.form) {
+    const intent = inquiry.form.elements.namedItem("intent");
+    function resetInquiry() {
+      inquiry.checked = false;
+      inquiry.disabled = intent?.value !== "engagement-guidance" || !browserAllowed(win);
+      inquiryBox.hidden = inquiry.disabled;
+    }
+    resetInquiry();
+    win.addEventListener("pageshow", resetInquiry);
+    inquiry.form.addEventListener("submit", (event) => {
+      forgetInquiry();
+      if (!event.isTrusted || event.defaultPrevented || !inquiry.checked || inquiry.disabled
+          || intent?.value !== "engagement-guidance" || !browserAllowed(win)) {
+        inquiry.checked = false;
+        return;
+      }
+      try { win.sessionStorage.setItem(INQUIRY_KEY, "once"); }
+      catch { inquiry.checked = false; }
+    });
+  }
+  let inquiryGranted = false;
+  const allowed = () => browserAllowed(win) && (inquiryGranted || hasConsent(win, receiptPage));
   const reported = new Set();
   let revision = 0;
   let initializing;
@@ -64,6 +93,8 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
 
   function revoke() {
     revision++;
+    inquiryGranted = false;
+    forgetInquiry();
     initializing = undefined;
     try { win.sessionStorage.removeItem(CONSENT_KEY); } catch { /* Optional storage. */ }
     if (choice) choice.checked = false;
@@ -189,7 +220,15 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
   win.addEventListener?.("hashchange", () => { if (!browserAllowed(win)) revoke(); });
 
   async function reportAcceptedRequest() {
-    const eventId = readReceipt(doc, now());
+    const time = now();
+    let eventId = readReceipt(doc, time);
+    if (!eventId && win.location.pathname === "/intake-thank-you/") {
+      const inquiryId = readReceipt(doc, time, true);
+      try { inquiryGranted = Boolean(inquiryId && win.sessionStorage.getItem(INQUIRY_KEY) === "once"); }
+      catch { inquiryGranted = false; }
+      if (inquiryGranted) eventId = inquiryId;
+    }
+    forgetInquiry();
     clearCookie(doc, RECEIPT_COOKIE); // A reload or direct page visit is not a new lead.
     if (!eventId || !allowed() || !await initialize(revision) || !allowed()) return false;
     win.oaiq("measure", "lead_created", { type: "customer_action" }, { event_id: eventId, opt_out: true });
@@ -203,3 +242,4 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
 if (typeof window !== "undefined" && typeof document !== "undefined") setupAdConversions();
 
 export { PIXEL_ID, CONSENT_KEY, ACTION_CONSENT, RECEIPT_COOKIE, browserAllowed, readReceipt, setupAdConversions };
+

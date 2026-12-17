@@ -44,3 +44,19 @@ test("every MCP example uses fictional data or preset choices", () => {
   assert.match(page, /proposal stays unsent/);
   assert.match(page, /human review/);
 });
+
+test("MCP listing uses the published DigiTrust icon and pins the reviewed descriptor", async () => {
+  const { createHash } = await import("node:crypto");
+  const icon = "assets/digitrust-aws-marketplace-logo-640.png";
+  const data = readFileSync(new URL("../" + icon, import.meta.url));
+  assert.equal(data.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.deepEqual(server.icons, [{
+    src: new URL("/" + icon, guide).href,
+    mimeType: "image/png",
+    sizes: [data.readUInt32BE(16) + "x" + data.readUInt32BE(20)]
+  }]);
+  const digest = createHash("sha256").update(read("mcp/server.json")).digest("hex");
+  const workflow = read(".github/workflows/publish-digitrust-mcp.yml");
+  assert.ok(workflow.includes(digest + "  server.json"));
+  assert.ok(workflow.includes("v" + server.version));
+});

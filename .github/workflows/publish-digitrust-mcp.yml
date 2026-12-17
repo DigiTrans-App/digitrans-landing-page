@@ -1,0 +1,45 @@
+name: Publish verified DigiTrust MCP listing
+
+# Manual release only. The digest pins the approved, public v0.3.1 metadata.
+# This job does not check out code, read a deployment secret or change the server.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: digitrust-mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'DigiTrans-App/digitrans-landing-page' && github.ref == 'refs/heads/main' && github.actor == 'DigiTrans-App'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - name: Verify the published connection guide and exact server metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://www.digitranshq.com/mcp/"
+          curl --fail --silent --show-error --retry 2 --max-time 25 "$url" -o guide.html
+          grep -Fq 'https://mcp.digitranshq.com/mcp' guide.html
+          curl --fail --silent --show-error --retry 2 --max-time 25 "${url}server.json" -o server.json
+          echo "7cd50c03c393023074100d1241a5997b5fad51dfa73eecc4523d7db9dfe5c180  server.json" | sha256sum --check -
+      - name: Verify the pinned official publisher and validate the listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/modelcontextprotocol/registry/releases/download/v1.8.34/mcp-publisher_linux_amd64.tar.gz"
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --retry 2 --max-time 60 "$url" -o publisher.tar.gz
+          echo "30151c42b54148b753b35822aad96b3c408455adbd253a88a41acf94b00a8692  publisher.tar.gz" | sha256sum --check -
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate
+      - name: Publish this version to the Official MCP Registry with GitHub OIDC
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish --skip-existing

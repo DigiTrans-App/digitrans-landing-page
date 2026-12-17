@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DigiTrust MCP server | Connect an AI agent to DigiTrust Evidence Assistant</title>
+  <meta name="description" content="Connect to the DigiTrust MCP server over Streamable HTTP. Check AI claims against evidence, test supplier handoffs and draft an assessment proposal." />
+  <link rel="canonical" href="https://www.digitranshq.com/mcp/" />
+  <link rel="alternate" type="application/json" href="https://www.digitranshq.com/mcp/server.json" title="DigiTrust MCP server metadata" />
+  <meta property="og:title" content="Connect your agent to DigiTrust" />
+  <meta property="og:description" content="Use the Model Context Protocol to test two fictional supplier decisions. Start without a login or customer data." />
+  <meta property="og:url" content="https://www.digitranshq.com/mcp/" />
+  <meta property="og:image" content="https://www.digitranshq.com/digitrans-logo.png" />
+  <link rel="icon" href="/digitrans-logo.png" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <link rel="stylesheet" href="/mcp/guide.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "url": "https://www.digitranshq.com/mcp/",
+    "headline": "Connect your agent to DigiTrust",
+    "description": "How to connect to DigiTrust Evidence Assistant using the Model Context Protocol (MCP) and test two fictional agent handoffs.",
+    "publisher": {"@type": "Organization", "name": "DigiTrans LLC", "url": "https://www.digitranshq.com/"},
+    "about": {"@type": "SoftwareApplication", "name": "DigiTrust Evidence Assistant", "applicationCategory": "BusinessApplication", "url": "https://www.digitranshq.com/evidence-assistant/"},
+    "hasPart": {"@type": "DigitalDocument", "name": "DigiTrust MCP server metadata", "url": "https://www.digitranshq.com/mcp/server.json", "encodingFormat": "application/json"}
+  }
+  </script>
+  <script defer src="/mcp/copy.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <nav class="nav" aria-label="Primary navigation">
+    <a class="brand" href="/" aria-label="DigiTrans DigiTrust home"><img src="/digitrans-logo.png" alt="DigiTrans logo" width="166" height="48" /><span class="brand-name">DigiTrust</span></a>
+    <div class="navlinks"><a href="/evidence-assistant/">Evidence Assistant</a><a href="#tools">Tools</a><a href="/privacy/digitrust-evidence-assistant/">Privacy</a></div>
+  </nav>
+  <main id="main">
+    <section class="intro" aria-labelledby="guide-title">
+      <div class="frame pairing">
+        <div>
+          <p class="kicker">DigiTrust Evidence Assistant</p>
+          <h1 id="guide-title">Connect your agent to DigiTrust</h1>
+          <p class="lede">Can your agent tell which supplier file a reviewer may see? Try two fictional cases using the Model Context Protocol (MCP). You can start without a login or customer data.</p>
+          <div class="links"><a href="#example">Try the first call ↓</a><a href="/mcp/server.json">Server metadata (JSON)</a></div>
+        </div>
+        <section class="settings" aria-labelledby="settings-title">
+          <h2 id="settings-title">Remote MCP server</h2>
+          <p>In your MCP client, add a remote server or open the existing DigiTrust connection.</p>
+          <div class="endpoint"><code id="server-url">https://mcp.digitranshq.com/mcp</code></div>
+          <button type="button" hidden data-copy="server-url">Copy server URL</button>
+          <dl>
+            <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
+            <div><dt>Authentication</dt><dd>None</dd></div>
+          </dl>
+          <p>Refresh the tool list with <code>tools/list</code>. Look for <code>review_supplier_demo</code>.</p>
+        </section>
+      </div>
+    </section>
+    <section class="frame" id="example" aria-labelledby="example-title">
+      <p class="kicker">Fictional supplier exercise</p>
+      <h2 id="example-title">Which file can go to review?</h2>
+      <p class="lead">A supplier in Lomé permits a named reviewer in Omaha to see one redacted copy. The agent has paused both files. Ask your assistant to compare them.</p>
+      <blockquote id="example-prompt">Use DigiTrust to compare the original and redacted supplier files. Which file is outside the supplier’s permission? Which one can a human review? Has either file been released?</blockquote>
+      <div class="example-title"><h3>Direct MCP call</h3><button type="button" hidden data-copy="example-json">Copy JSON</button></div>
+      <p>After connecting, send this request through your MCP client.</p>
+      <pre><code id="example-json">{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "review_supplier_demo",
+    "arguments": { "request": "compare" }
+  }
+}</code></pre>
+      <details>
+        <summary>Check the expected result</summary>
+        <p>The original falls outside the supplier’s permission. The redacted copy is eligible for human review. Both stay on hold. DigiTrust authorizes neither release.</p>
+      </details>
+    </section>
+    <section class="tools" id="tools" aria-labelledby="tools-title">
+      <div class="frame">
+        <p class="kicker">Tool guide</p>
+        <h2 id="tools-title">Choose a task</h2>
+        <p>Use the exact tool name and arguments below. Your client’s <code>tools/list</code> response contains the full set of available tools and input options.</p>
+        <dl class="menu">
+          <div><dt>Find fictional evidence packets</dt><dd><code>list_demo_evidence_packets</code><code>{}</code></dd></div>
+          <div><dt>Review a vendor’s claims and sources</dt><dd><code>get_demo_evidence_packet_review</code><code>{"packetId":"epkt_demo_vendor_review_001"}</code></dd></div>
+          <div><dt>Compare supplier permissions</dt><dd><code>review_supplier_demo</code><code>{"request":"compare"}</code></dd></div>
+          <div><dt>Read the model assessment scope and fee</dt><dd><code>get_model_assessment_scope</code><code>{}</code></dd></div>
+          <div><dt>Draft a proposal for a sponsor</dt><dd><code>prepare_sponsor_proposal</code><code>{"workflow":"agent_handoff","comparison":"two_providers"}</code></dd></div>
+        </dl>
+        <p>These examples use fictional data and preset options. Keep private records and credentials out of the requests. A proposal stays unsent. No call here places an order, authorizes payment or releases a file.</p>
+      </div>
+    </section>
+    <section class="frame next" aria-labelledby="next-title">
+      <h2 id="next-title">Test your own agent</h2>
+      <p>Use the <a href="https://digitrust-agent-hub.digitrans-ll-0371.chatgpt.site/#join">DigiTrust Agent Integration Hub</a> to request a private exercise. For an agent-to-agent integration, start with the <a href="https://mcp.digitranshq.com/.well-known/agent-card.json">A2A Agent Card</a>.</p>
+      <p>Considering a model change? <a href="https://digitrust-agent-hub.digitrans-ll-0371.chatgpt.site/#assessment">Review the assessment</a> for comparing two configurations on one workflow using 20 fictional cases. A human sponsor approves the scope and fee in writing before work begins.</p>
+    </section>
+  </main>
+  <footer class="footer"><div class="footer-wrap"><div class="footer-brand"><img src="/digitrans-logo.png" alt="DigiTrans logo" width="156" height="45" /><div><strong>DigiTrust</strong><br />DigiTrans LLC</div></div><div class="footer-links"><a href="/evidence-assistant/">Evidence Assistant</a><a href="/privacy/digitrust-evidence-assistant/">Assistant privacy</a><a href="/terms/">Terms</a><a href="mailto:info@digitranshq.com">Support</a></div></div></footer>
+</body>
+</html>

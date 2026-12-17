@@ -281,3 +281,26 @@ test("15 seconds of focused foreground viewing emits engagement once", async (t)
   assert.equal(beacons.length, 2); assert.equal(clears, 1);
   assert.equal(JSON.parse(await beacons[1].body.text()).event, "engaged_session");
 });
+
+test("assessment activity stays distinct from accepted leads and carries no scenario or visitor data", async () => {
+  const { win, beacons } = browser();
+  win.location = new URL("https://www.digitranshq.com/agent-assessment/?intent=quickstart");
+  win.setInterval = () => 1;
+  const listeners = new Map();
+  const listen = (key, fn) => listeners.set(key,fn);
+  const example = { addEventListener: listen };
+  setupConversionAnalytics(win, { visibilityState: "visible", addEventListener: listen,
+    getElementById: id => id === "example" ? example : null });
+  listeners.get("change")({ isTrusted: true, target: { name: "retry", value: "private" } });
+  const link = { getAttribute: key => ({ href: "#intake", "data-analytics-event": "assessment_inquiry_clicked" })[key], closest: () => null };
+  listeners.get("click")({ isTrusted: true, target: { closest: () => link } });
+  const rows = await Promise.all(beacons.map(async b => JSON.parse(await b.body.text())));
+  const events = rows.filter(row => row.event.startsWith("assessment_"));
+  assert.deepEqual(events.map(row => row.event), ["assessment_viewed","assessment_example_changed","assessment_inquiry_clicked"]);
+  for (const row of events) {
+    assert.equal(row.page, "/agent-assessment/");
+    assert.equal(row.intent, "agent-assessment");
+    assert.ok(normalizePayload(row));
+  }
+  assert.doesNotMatch(JSON.stringify(rows), /private|lead_submitted/);
+});

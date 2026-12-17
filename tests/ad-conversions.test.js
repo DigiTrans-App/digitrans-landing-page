@@ -336,3 +336,24 @@ test("landing consent cannot authorize an inquiry and unrelated intents stay dis
     assert.equal(receipt.scripts.length, 0);
   }
 });
+
+test("the dedicated assessment form requires a new opt-in before reporting an accepted request", async () => {
+  const html = readFileSync(new URL("../agent-assessment/index.html", import.meta.url), "utf8");
+  assert.match(html, /value="agent-assessment" data-fixed-intent="true"/);
+  assert.match(html, /id="inquiry-ad-choice"[^>]*form="digitrust-intake"[^>]*disabled/);
+  assert.doesNotMatch(html, /\$\s*\d|priceCurrency|name="sales_measurement_consent"/);
+  for (const optedIn of [false, true]) {
+    const b = inquiryFixture("agent-assessment");
+    b.win.location = new URL("https://www.digitranshq.com/agent-assessment/");
+    b.win.sessionStorage.setItem(CONSENT_KEY, ACTION_CONSENT);
+    await setupAdConversions(b.win, b.doc).result;
+    assert.equal(b.choice.disabled, false);
+    assert.equal(b.choice.checked, false);
+    b.choice.checked = optedIn;
+    b.listeners.submit({ isTrusted: true });
+    assert.equal(b.scripts.length, 0);
+    const receipt = browser({ receipt: `inquiry.${ID}.${NOW}` });
+    receipt.win.sessionStorage = b.win.sessionStorage;
+    assert.equal(await setupAdConversions(receipt.win, receipt.doc, () => NOW).result, optedIn);
+  }
+});

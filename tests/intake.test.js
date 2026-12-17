@@ -28,7 +28,7 @@ const SES_ENV = Object.freeze({
   AWS_SES_SECRET_ACCESS_KEY: "test-secret-access-key-not-used-outside-tests",
 });
 
-for (const intent of ["readiness-check", "engagement-guidance"]) {
+for (const intent of ["readiness-check", "engagement-guidance", "agent-assessment"]) {
   test(`ad receipts require an accepted, opted-in, measured ${intent} request`, async () => {
     const id = "12345678-1234-4123-8123-123456789abc";
     const makeEnvironment = async () => {
@@ -40,7 +40,7 @@ for (const intent of ["readiness-check", "engagement-guidance"]) {
     const success = async () => Response.json({ MessageId: "accepted" });
     const response = await onRequestPost({ request: makeRequest(validForm(input)), env: await makeEnvironment() }, { fetch: success });
     const receipt = response.headers.get("Set-Cookie");
-    const prefix = intent === "engagement-guidance" ? "inquiry." : "";
+    const prefix = intent === "readiness-check" ? "" : "inquiry.";
     assert.ok(receipt.startsWith("__Host-digitrust_readiness_conversion=" + prefix));
     assert.match(receipt.replace(prefix, ""), /^__Host-digitrust_readiness_conversion=[0-9a-f-]{36}\.1788278400000; Path=\/; Max-Age=120; Secure; SameSite=Lax$/);
     assert.equal(response.headers.get("Cache-Control"), "no-store");
@@ -792,3 +792,22 @@ test("the normal QuickStart entry point adds sales tags only to consented, valid
   assert.equal(fallback[0].Content.Simple.Headers[1].Value,fallback[1].Content.Simple.Headers[1].Value);
 });
 
+
+test("assessment requests get a distinct inbox subject and return to the assessment on failure", async () => {
+  const form = validForm({ intent: "agent-assessment", email: "reviewer@example.com" });
+  const result = await onRequestPost({ request: makeRequest(form), env: SES_ENV }, {
+    fetch: async (_, init) => {
+      const body = JSON.parse(init.body);
+      assert.equal(body.Content.Simple.Subject.Data, "New DigiTrust Agent Reliability Assessment Request");
+      return Response.json({ MessageId: "accepted" });
+    },
+  });
+  assert.equal(new URL(result.headers.get("Location")).pathname, "/intake-thank-you/");
+  const failure = await onRequestPost({ request: makeRequest(form), env: SES_ENV }, {
+    fetch: async () => Response.json({}, { status: 503 }),
+  });
+  const retry = new URL(failure.headers.get("Location"));
+  assert.equal(retry.pathname, "/agent-assessment/");
+  assert.equal(retry.hash, "#intake");
+  assert.match(failure.headers.get("Set-Cookie"), /Max-Age=0/);
+});

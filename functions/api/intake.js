@@ -57,6 +57,7 @@ const ALLOWED_INTENTS = new Set([
   "aws-validated",
   "defense-safe-pilot",
   "engagement-guidance",
+  "agent-assessment",
   "enterprise-pilot",
   "financial-services-pilot",
   "healthcare-pilot",
@@ -250,6 +251,7 @@ function buildMessageText(intake, submissionId, submittedAt) {
 }
 
 function messageSubject(intake) {
+  if (intake.intent === "agent-assessment") return "New DigiTrust Agent Reliability Assessment Request";
   return intake.intent === "readiness-check"
     ? "New DigiTrust Readiness Check Request"
     : "New DigiTrust Onboarding or Engagement Request";
@@ -448,6 +450,7 @@ function intakeFailureResponse(request, status, form) {
   // Keep the paid request type on retries even when the browser blocks storage.
   if (intents.length === 1 && intents[0] === "quickstart") params.set("intent", "quickstart");
   let path = readiness ? "/readiness-check/" : "/get-started";
+  if (intents.length === 1 && intents[0] === "agent-assessment") path = "/agent-assessment/";
   if (readiness && form.get("form_variant") === "bank-claim") {
     path = BANK_CLAIM_PATH;
     const entry = bankEntryFromUrl(form.get("landing_page"), new URL(request.url).origin);
@@ -588,8 +591,8 @@ export async function onRequestPost(context, runtime = {}) {
   try {
     const audience = intake.measurementScope === "internal" ? "internal" : session ? "external" : "unmeasured";
     if (audience === "external" && !intake.email.toLowerCase().endsWith("@digitranshq.com")) {
-      if (intake.adMeasurementConsent && ["readiness-check", "engagement-guidance"].includes(intake.intent)) {
-        const scope = intake.intent === "engagement-guidance" ? "inquiry." : "";
+      if (intake.adMeasurementConsent && ["readiness-check", "engagement-guidance", "agent-assessment"].includes(intake.intent)) {
+        const scope = intake.intent === "readiness-check" ? "" : "inquiry.";
         adReceipt = `${AD_RECEIPT_COOKIE}=${scope}${submissionId}.${requestTime.getTime()}; Path=/; Max-Age=120; Secure; SameSite=Lax`;
       }
       const choices = cookieValues(request, GA_CONSENT_COOKIE);

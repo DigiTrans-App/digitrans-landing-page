@@ -27,7 +27,7 @@ export function bankEntryFromUrl(value, origin) {
 
 export const CAMPAIGNS = ["none", "digitrust_evidence_assurance", BANK_REVIEWER_CAMPAIGN, "aws-cosell", "readiness-review", "healthcare", "financial-services", "evidence-assistant", "general", "other"];
 export const PLACEMENTS = [...BANK_FORM_PLACEMENTS, "unknown", "page", "navigation", "hero", "pilot_summary", "pilot", "closing", "marketplace", "industry", "assistant_guide", "synthetic_demo", "assistant_news", "content", "homepage_assistant", "decision_review", "intake_form", "aws_ses_intake"];
-export const PATHS = ["/", "/readiness-check/", "/get-started", "/pricing/", "/healthcare/", "/government/", "/financial-services/", "/aws-marketplace/", "/reference-architecture/", "/evidence-assistant/", "/privacy/", "/privacy/digitrust-evidence-assistant/", "/terms/", "/intake-thank-you/", "/thank-you/", "/news/aws-validated-software-path/", "/news/digitrust-evidence-assistant-chatgpt/"];
+export const PATHS = ["/", "/agent-assessment/", "/readiness-check/", "/get-started", "/pricing/", "/healthcare/", "/government/", "/financial-services/", "/aws-marketplace/", "/reference-architecture/", "/evidence-assistant/", "/privacy/", "/privacy/digitrust-evidence-assistant/", "/terms/", "/intake-thank-you/", "/thank-you/", "/news/aws-validated-software-path/", "/news/digitrust-evidence-assistant-chatgpt/"];
 export const GA_PUBLIC_PATHS = [...PATHS, BANK_CLAIM_PATH, BANK_RECEIPT_PATH];
 export const INQUIRY_RECEIPT_PATHS = ["/intake-thank-you/", BANK_RECEIPT_PATH];
 
@@ -69,3 +69,4 @@ export function campaignCategories(values = {}, referrer = "") {
   }
   return { source, medium, campaign: category(values.utm_campaign, CAMPAIGNS, values.utm_campaign ? "other" : "none") };
 }
+

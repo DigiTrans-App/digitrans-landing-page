@@ -62,9 +62,11 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
   }
   if (inquiry && inquiryBox && inquiry.form) {
     const intent = inquiry.form.elements.namedItem("intent");
+    const eligible = () => intent?.value === "engagement-guidance" ||
+      (intent?.value === "agent-assessment" && /^\/agent-assessment(?:\/|\/index\.html)?$/.test(win.location.pathname));
     function resetInquiry() {
       inquiry.checked = false;
-      inquiry.disabled = intent?.value !== "engagement-guidance" || !browserAllowed(win);
+      inquiry.disabled = !eligible() || !browserAllowed(win);
       inquiryBox.hidden = inquiry.disabled;
     }
     resetInquiry();
@@ -72,7 +74,7 @@ function setupAdConversions(win = window, doc = document, now = Date.now) {
     inquiry.form.addEventListener("submit", (event) => {
       forgetInquiry();
       if (!event.isTrusted || event.defaultPrevented || !inquiry.checked || inquiry.disabled
-          || intent?.value !== "engagement-guidance" || !browserAllowed(win)) {
+          || !eligible() || !browserAllowed(win)) {
         inquiry.checked = false;
         return;
       }

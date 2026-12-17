@@ -13,6 +13,10 @@ const EVENT_NAMES = Object.freeze([
   "briefing_cta_clicked",
   "intake_started",
   "readiness_check_viewed",
+  "assessment_viewed",
+  "assessment_example_changed",
+  "assessment_inquiry_clicked",
+  "research_report_clicked",
   "readiness_cta_clicked",
   "readiness_intake_started",
 ]);
@@ -28,6 +32,7 @@ const ALLOWED_INTENTS = new Set([
   "aws-validated",
   "defense-safe-pilot",
   "engagement-guidance",
+  "agent-assessment",
   "enterprise-pilot",
   "financial-services-pilot",
   "healthcare-pilot",
@@ -52,6 +57,7 @@ function normalizePath(value) {
     if (path === "/get-started.html" || path === "/get-started/") path = "/get-started";
     const directory = path.replace(/\/index\.html$/, "/").replace(/\/?$/, "/");
     if (directory === "/readiness-check/" || directory === BANK_CLAIM_PATH) return "/readiness-check/";
+    if (directory === "/agent-assessment/") return directory;
     if (directory === BANK_RECEIPT_PATH) return "/intake-thank-you/";
     return PATHS.includes(path) ? path : "/";
   } catch (error) {
@@ -178,6 +184,7 @@ function getLinkIntent(link, browserWindow) {
   try {
     const url = new URL(link.getAttribute("href"), browserWindow.location.href);
     if (url.origin === browserWindow.location.origin && normalizePath(url.pathname) === "/readiness-check/") return "readiness-check";
+    if (url.origin === browserWindow.location.origin && normalizePath(url.pathname) === "/agent-assessment/") return "agent-assessment";
     return url.searchParams.get("intent") || "none";
   } catch (error) {
     return "none";
@@ -187,6 +194,7 @@ function getLinkIntent(link, browserWindow) {
 function getPageIntent(browserWindow) {
   try {
     if (normalizePath(browserWindow.location.pathname) === "/readiness-check/") return "readiness-check";
+    if (normalizePath(browserWindow.location.pathname) === "/agent-assessment/") return "agent-assessment";
     return new URLSearchParams(browserWindow.location.search).get("intent") || "none";
   } catch (error) {
     return "none";
@@ -233,6 +241,7 @@ function setupConversionAnalytics(browserWindow = window, browserDocument = docu
       track("session_started", pageProperties);
       if (page === "/readiness-check/") track("readiness_check_viewed", pageProperties);
       if (bankEntry) track("bank_form_viewed", bankProperties);
+      if (page === "/agent-assessment/") track("assessment_viewed", pageProperties);
     }
   };
   start();
@@ -283,6 +292,15 @@ function setupConversionAnalytics(browserWindow = window, browserDocument = docu
       if (properties.intent === "readiness-check") track("readiness_cta_clicked", properties);
     }
   });
+
+  if (page === "/agent-assessment/") {
+    browserDocument.getElementById("example")?.addEventListener("change", (event) => {
+      if (event.isTrusted && event.target.name === "retry") {
+        engage();
+        track("assessment_example_changed", pageProperties);
+      }
+    });
+  }
 
   if (form) {
     let intakeStarted = false;

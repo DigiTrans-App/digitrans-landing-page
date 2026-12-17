@@ -10,6 +10,10 @@ const ALLOWED_EVENTS = new Set([
   "briefing_cta_clicked",
   "intake_started",
   "readiness_check_viewed",
+  "assessment_viewed",
+  "assessment_example_changed",
+  "assessment_inquiry_clicked",
+  "research_report_clicked",
   "readiness_cta_clicked",
   "readiness_intake_started",
 ]);
@@ -24,6 +28,7 @@ const ALLOWED_INTENTS = new Set([
   "aws-validated",
   "defense-safe-pilot",
   "engagement-guidance",
+  "agent-assessment",
   "enterprise-pilot",
   "financial-services-pilot",
   "healthcare-pilot",
@@ -168,3 +173,4 @@ export async function onRequestPost(context, runtime = {}) {
 }
 
 export { MAX_BODY_BYTES, normalizePayload, recordEvent, requestHasSameOrigin };
+

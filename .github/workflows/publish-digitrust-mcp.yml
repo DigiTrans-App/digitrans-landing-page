@@ -1,6 +1,6 @@
 name: Publish verified DigiTrust MCP listing
 
-# Manual release only. The digest pins the approved, public v0.3.1 metadata.
+# Manual release only. The digest pins the public v0.3.2 metadata.
 # This job does not check out code, read a deployment secret or change the server.
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
           curl --fail --silent --show-error --retry 2 --max-time 25 "$url" -o guide.html
           grep -Fq 'https://mcp.digitranshq.com/mcp' guide.html
           curl --fail --silent --show-error --retry 2 --max-time 25 "${url}server.json" -o server.json
-          echo "7cd50c03c393023074100d1241a5997b5fad51dfa73eecc4523d7db9dfe5c180  server.json" | sha256sum --check -
+          echo "ea49f17a47f1eedc05cfcc77cdb7a2b8114d12ee40cc731b72959d3557459399  server.json" | sha256sum --check -
       - name: Verify the pinned official publisher and validate the listing
         shell: bash
         run: |

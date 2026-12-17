@@ -3,12 +3,21 @@
   "name": "io.github.DigiTrans-App/digitrust",
   "title": "DigiTrust Evidence Assistant",
   "description": "Check AI claims against evidence, test agent handoffs and draft model assessment proposals.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "websiteUrl": "https://www.digitranshq.com/mcp/",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://mcp.digitranshq.com/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://www.digitranshq.com/assets/digitrust-aws-marketplace-logo-640.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "640x640"
+      ]
     }
   ]
 }

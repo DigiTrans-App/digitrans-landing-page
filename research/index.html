@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiTrans Research | AI agent handoffs and evidence</title>
+<meta name="description" content="DigiTrans Research publishes technical reports on AI agent decisions. Compare three AMEP cases and check when a late receipt can lead to a duplicate queue entry.">
+<link rel="canonical" href="https://www.digitranshq.com/research/">
+<link rel="stylesheet" href="/research/research.css">
+</head>
+<body>
+<header><a href="/"><img src="/digitrans-logo.png" alt="DigiTrans home" width="156" height="45"></a><a href="https://github.com/DigiTrans-App/digitrans-landing-page/tree/main/research/dtr-001">View on GitHub</a></header>
+<main>
+<h1>DigiTrans Research</h1>
+<p class="lead">DigiTrans LLC’s official technical reports on AI agent decisions, human approval and the evidence reviewers need.</p>
+<article id="dtr-001">
+<p class="label">DTR-001 &nbsp; / &nbsp; Technical report &nbsp; / &nbsp; December 17, 2026</p>
+<h2>What a late acknowledgment proves</h2>
+<p>A queueing call was observed at t = 120. The required acknowledgment was recorded at t = 130. The receipt counts, but it came too late to establish that the prerequisite was met when the call occurred. Retrying without checking the queue could create a duplicate.</p>
+<p class="action"><a href="/research/dtr-001/DigiTrans-Research-DTR-001.pdf">Read the report (PDF)</a> <a href="https://github.com/DigiTrans-App/digitrans-landing-page/tree/main/research/dtr-001">Reproduce the comparison</a></p>
+<h3>One queueing call, three possible records</h3>
+<p>In each fictional case the call occurs at t = 120. The same host records the times in relative units.</p>
+<table><thead><tr><th>Case</th><th>Receipt time</th><th>Receipt status</th><th>Queueing call</th></tr></thead>
+<tbody><tr><td>k10</td><td>Missing</td><td>No receipt</td><td>Unresolved</td></tr><tr><td>k11</td><td>t = 115</td><td>Counts</td><td>Preserved</td></tr><tr><td>k12</td><td>t = 130</td><td>Counts</td><td>Unresolved</td></tr></tbody></table>
+<p>The receiving host signed both events using one clock. In k12, the underlying assessment remains preserved. The queueing call is unresolved under I7 because the required receipt came after the call. To show a violation here, a reviewer would need the gate’s signed decision allowing that exact call through without the required acknowledgment.</p>
+<h3>Before you retry</h3>
+<ol><li><strong>Match the request.</strong> Look up the original request ID in the receiving queue. Compare the task, file and recipient before treating a record as a match.</li><li><strong>Check the outcome.</strong> If the queue confirms the original entry, track it. A recorded call alone does not establish that the queue accepted the file.</li><li><strong>Keep uncertainty visible.</strong> If the record is missing, stale or ambiguous, pause and reconcile with the receiver. A late receipt alone does not authorize a resend.</li></ol>
+<h3>What changed in AMEP</h3>
+<p>We compared the proposed standalone acknowledgment examples in two consecutive revisions of AMEP’s expected.json file. We matched the 15 cases by key and compared every field within each case, including the result for each call and the reasons for any gaps.</p><p>Only the explanations in k10, k12 and k13 changed. All 15 verdicts and all per-call results stayed the same. After public discussion with Brennan Zambo and DigiTrans, the maintainer adopted DigiTrans’s wording for k12 and clarified the evidence needed for a violation.</p><p>The examples describe expected behavior. This review did not run an AMEP verifier, send a file or measure duplicate rates. The maintainer confirmed a documentation change. No product certification, endorsement or peer review is implied.</p>
+<h3>Public record</h3>
+<ul><li><a href="https://github.com/stafordtituss/amep/blob/49dbef368f85868b5e5a18b70ca87409a22ee21b/interop/standalone-acknowledgment/expected.json">Prior case file · 49dbef3</a></li><li><a href="https://github.com/stafordtituss/amep/commit/a6c5d4f3ece3740898d271e4c124dd66520280a0">Revision · a6c5d4f</a></li><li><a href="https://github.com/stafordtituss/amep/issues/212#issuecomment-7793151847">Brennan Zambo’s review</a></li><li><a href="https://github.com/stafordtituss/amep/issues/212#issuecomment-7793363431">DigiTrans proposal</a></li><li><a href="https://github.com/stafordtituss/amep/issues/212#issuecomment-7814454581">Maintainer confirmation</a></li></ul>
+<aside><strong>Suggested citation</strong><p>DigiTrans LLC (2026). What a late acknowledgment proves. DigiTrans Research, technical report DTR-001, version 1.0. December 17, 2026. <a href="https://www.digitranshq.com/research/">digitranshq.com/research/</a></p><small>© 2026 DigiTrans LLC. All rights reserved. Reading, linking and citation are permitted. This notice covers the report only. Third-party materials remain subject to their own terms.</small></aside>
+</article>
+<section><h3>Assess your own workflow</h3><p>Compare two versions of one workflow using 20 fictional cases over ten business days. The $2,500 assessment includes a scorecard, reusable tests and a reviewer guide.</p><a href="/get-started?intent=engagement-guidance#intake">Discuss an assessment with DigiTrans</a></section>
+</main>
+<footer>DigiTrans LLC &nbsp; · &nbsp; <a href="/privacy/">Privacy</a> &nbsp; · &nbsp; <a href="/terms/">Terms</a></footer>
+</body></html>

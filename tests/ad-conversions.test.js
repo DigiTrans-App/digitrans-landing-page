@@ -281,3 +281,58 @@ test("internal exclusion set in another tab stops an opted-in page", async () =>
   assert.deepEqual([...b.win.oaiq.q.at(-1)], ["consent", false]);
   assert.deepEqual(events(b).map((e) => e[1]), ["page_viewed"]);
 });
+
+
+function inquiryFixture(intent = "engagement-guidance") {
+  const b = browser({ path: "/get-started", receipt: "", consent: false });
+  b.choice.form = {
+    addEventListener: b.choice.addEventListener,
+    elements: { namedItem: () => ({ value: intent }) },
+  };
+  b.box = { hidden: true };
+  b.doc.getElementById = id => id === "inquiry-ad-choice" ? b.choice : id === "inquiry-measurement" ? b.box : null;
+  return b;
+}
+
+test("general inquiries report only a scoped accepted receipt once, without loading the Pixel on the form", async () => {
+  const html = readFileSync(new URL("../get-started.html", import.meta.url), "utf8");
+  const input = html.match(/<input id="inquiry-ad-choice"[^>]+>/)[0];
+  assert.match(input, /form="digitrust-intake".*name="ad_measurement_consent".*disabled/);
+  assert.doesNotMatch(input, /checked|required/);
+  const b = inquiryFixture();
+  assert.equal(await setupAdConversions(b.win, b.doc).result, false);
+  assert.equal(b.box.hidden, false);
+  assert.equal(b.choice.checked, false);
+  b.choice.checked = true;
+  b.listeners.submit({ isTrusted: true });
+  assert.equal(b.scripts.length + b.requests.length, 0);
+  const receipt = browser({ receipt: `inquiry.${ID}.${NOW}`, consent: false });
+  receipt.win.sessionStorage = b.win.sessionStorage;
+  assert.equal(await setupAdConversions(receipt.win, receipt.doc, () => NOW).result, true);
+  assert.deepEqual([...receipt.win.oaiq.q.at(-1)], ["measure", "lead_created", { type: "customer_action" }, { event_id: ID, opt_out: true }]);
+  receipt.cookies.set(RECEIPT_COOKIE, `inquiry.${ID}.${NOW}`);
+  assert.equal(await setupAdConversions(receipt.win, receipt.doc, () => NOW).result, false);
+  assert.equal(receipt.win.oaiq.q.filter(args => args[0] === "measure").length, 1);
+});
+
+test("landing consent cannot authorize an inquiry and unrelated intents stay disabled", async () => {
+  for (const intent of ["assisted-onboarding", "quickstart", "enterprise-pilot", "post-payment"]) {
+    const b = inquiryFixture(intent);
+    await setupAdConversions(b.win, b.doc).result;
+    assert.equal(b.choice.disabled, true);
+    assert.equal(b.box.hidden, true);
+  }
+  for (const state of ["unchecked", "untrusted", "withdrawn", "GPC"]) {
+    const b = inquiryFixture();
+    b.win.sessionStorage.setItem(CONSENT_KEY, ACTION_CONSENT);
+    const setup = setupAdConversions(b.win, b.doc);
+    b.choice.checked = state !== "unchecked";
+    if (state === "GPC") b.win.navigator.globalPrivacyControl = true;
+    b.listeners.submit({ isTrusted: state !== "untrusted" });
+    if (state === "withdrawn") setup.revoke();
+    const receipt = browser({ receipt: `inquiry.${ID}.${NOW}` });
+    receipt.win.sessionStorage = b.win.sessionStorage;
+    assert.equal(await setupAdConversions(receipt.win, receipt.doc, () => NOW).result, false);
+    assert.equal(receipt.scripts.length, 0);
+  }
+});

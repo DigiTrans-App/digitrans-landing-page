@@ -70,6 +70,12 @@
               <h3>Tell us how we can help you get started</h3>
               <p>DigiTrans LLC will use this information to evaluate and respond to your request. Review the <a href="/privacy/"><strong>Website Privacy Notice</strong></a>.</p>
             </div>
+            <div id="inquiry-measurement" hidden>
+              <div class="consent">
+                <input id="inquiry-ad-choice" form="digitrust-intake" type="checkbox" name="ad_measurement_consent" value="Agreed" autocomplete="off" disabled />
+                <label for="inquiry-ad-choice">Allow DigiTrans to report this accepted inquiry to OpenAI for ad measurement (optional). This uses cookies and ad click identifiers. You can submit without opting in. <a href="/privacy/#ad-measurement">Privacy details</a></label>
+              </div>
+            </div>
             <form class="intake-form" id="digitrust-intake" action="/api/intake" method="POST">
               <input type="hidden" name="intent" id="intent" value="engagement-guidance" />
               <input type="hidden" name="utm_source" id="utm_source" value="" />
@@ -163,5 +169,6 @@
   <script type="module" src="/assets/analytics.js"></script>
   <script type="module" src="/assets/intake-verification.js"></script>
   <script type="module" src="/assets/sales-attribution.js"></script>
+  <script type="module" src="/assets/ad-conversions.js?v=4"></script>
 </body>
 </html>

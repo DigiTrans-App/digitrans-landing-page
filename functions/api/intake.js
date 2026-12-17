@@ -588,8 +588,9 @@ export async function onRequestPost(context, runtime = {}) {
   try {
     const audience = intake.measurementScope === "internal" ? "internal" : session ? "external" : "unmeasured";
     if (audience === "external" && !intake.email.toLowerCase().endsWith("@digitranshq.com")) {
-      if (intake.adMeasurementConsent && intake.intent === "readiness-check") {
-        adReceipt = `${AD_RECEIPT_COOKIE}=${submissionId}.${requestTime.getTime()}; Path=/; Max-Age=120; Secure; SameSite=Lax`;
+      if (intake.adMeasurementConsent && ["readiness-check", "engagement-guidance"].includes(intake.intent)) {
+        const scope = intake.intent === "engagement-guidance" ? "inquiry." : "";
+        adReceipt = `${AD_RECEIPT_COOKIE}=${scope}${submissionId}.${requestTime.getTime()}; Path=/; Max-Age=120; Secure; SameSite=Lax`;
       }
       const choices = cookieValues(request, GA_CONSENT_COOKIE);
       if (choices.length === 1 && choices[0] === "yes" && new URL(request.url).origin === "https://www.digitranshq.com") {
@@ -629,3 +630,4 @@ export {
   sendIntakeEmail,
   signSesRequest,
 };
+

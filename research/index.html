@@ -13,6 +13,16 @@
 <main>
 <h1>DigiTrans Research</h1>
 <p class="lead">DigiTrans LLC’s official technical reports on AI agent decisions, human approval and the evidence reviewers need.</p>
+<article id="dtr-003">
+<p class="label">DTR-003 &nbsp; / &nbsp; Technical report &nbsp; / &nbsp; December 18, 2026</p>
+<h2>When a retry gets a new approval</h2>
+<p>When confirmation goes missing, a second approval can still lead to a duplicate job. In our simulation, tracking approvals let the same action run twice. Tracking a trusted identifier for the original action kept the count at one.</p>
+<p class="action"><a href="/research/dtr-003/DigiTrans-Research-DTR-003.pdf">Read the report (PDF)</a> <a href="https://doi.org/10.5281/zenodo.25390135">Zenodo record</a> <a href="https://github.com/DigiTrans-App/digitrans-landing-page/blob/main/research/dtr-003/DigiTrans-Research-DTR-003.pdf">Report on GitHub</a></p>
+<h3>What the evidence can tell us</h3>
+<p>All 11 packet evaluations matched the <a href="https://github.com/stafordtituss/amep/blob/31067474466498f93eb55e0e04bff48cd3372958/interop/standalone-acknowledgment/recovery/r5/expected.json">proposed AMEP r5 expectations</a>. A reviewer can sometimes prove that an agent reused a single-use approval even while the first job’s outcome remains unknown. Reviewing the retry alone can hide that history.</p>
+<p>We used fictional records and tested the queue separately with sequential calls. The examples cannot establish a person’s intent or predict how a live service will handle concurrent requests.</p>
+<aside><strong>Suggested citation</strong><p>DigiTrans LLC (2026). When a retry gets a new approval. DigiTrans Research, technical report DTR-003, version 1.0. <a href="https://doi.org/10.5281/zenodo.25390135">https://doi.org/10.5281/zenodo.25390135</a></p><small>© 2026 DigiTrans LLC. All rights reserved. Reading, linking and citation are permitted. This notice covers the report only. Third-party materials remain subject to their own terms.</small></aside>
+</article>
 <article id="asin-hhc">
 <p class="label">Independent test note &nbsp; / &nbsp; December 17, 2026</p>
 <h2>Can a caller recover the first record after a restart?</h2>

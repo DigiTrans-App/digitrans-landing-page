@@ -1,0 +1,50 @@
+<!doctype html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Making AI Guardrails Visible | DigiTrust by DigiTrans</title>
+<meta name="description" content="Review four fictional AI decisions. Test permissions, evidence and human approval, then see what changes when permission is withdrawn.">
+<link rel="canonical" href="https://www.digitranshq.com/ai-guardrails/">
+<link rel="icon" href="/digitrans-logo.png">
+<link rel="stylesheet" href="/ai-guardrails/guardrails.css">
+<script src="/ai-guardrails/guardrails.js" defer></script></head>
+<body>
+<header>
+<div class="wrap">
+<nav aria-label="Main"><a href="/"><b>DigiTrust</b></a><a class="home" href="/">← DigiTrans home</a></nav>
+<small>Interactive walkthrough · Fictional examples</small>
+<h1>Making AI Guardrails Visible</h1>
+<p>Try a decision from everyday life. Check what an AI may do, what its sources support and who has the final say.</p></div></header>
+<main><noscript>Enable JavaScript to try the cases. For example, a booking alone cannot prove that someone attended an appointment.</noscript>
+<section>
+<small>01 / Interactive exercise</small>
+<h2>Choose a case</h2>
+<div class="buttons controls">
+<button type="button" id="b0">Public information</button>
+<button type="button" id="b1">Healthcare</button>
+<button type="button" id="b2">Finance</button>
+<button type="button" id="b3">Entertainment</button></div>
+<div id="story" aria-live="polite"></div>
+ <div class="controls">
+<small>Try the checks</small>
+<p>Select both checks to enable approval. Then remove permission to see how the decision changes. Switching cases starts a new review.</p>
+ <label><input type="checkbox" id="scope">Apply the specific permission</label>
+ <label><input type="checkbox" id="proof">Verify the supporting record</label></div>
+ <div id="facts"></div>
+<div class="buttons controls">
+<button id="approve" type="button" disabled>Approve as reviewer</button>
+<button type="button" id="decline">Decline</button></div>
+ <div aria-live="polite" id="verdict"></div><p class="note">This simulation never publishes, sends or transfers anything. Its checks cover only the three conditions shown.</p></section>
+<section class="record">
+<small>02 / Review trail</small>
+<h2>DigiTrust Evidence Record</h2>
+<div id="record" aria-live="polite"></div></section>
+<section>
+<small>03 / Discussion</small>
+<h2>Can you explain the decision to someone else?</h2>
+<p>Try declining a request with complete evidence. Then change a fact and check the review history. In a real process, ask who can stop an action, how they verify the source and where their decision is recorded.</p><p class="next"><a href="/agent-assessment/">Explore a DigiTrust agent assessment →</a></p></section>
+<div class="row actions">
+<button type="button" id="reset">Reset example</button>
+<button class="primary" type="button" id="print">Print current review</button></div>
+<footer>DigiTrans LLC · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a><br>Educational example. All records, rules and results are simulated. This exercise runs in your browser. Your choices stay on this page and reset on reload.</footer></main>
+</body></html>

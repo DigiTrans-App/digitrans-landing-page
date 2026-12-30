@@ -86,12 +86,28 @@
       <p>Choose <code>current</code>, <code>halfway</code> or <code>target</code>. In the denial target example, 20 hours a month become available. With unchanged payroll, cash savings are zero.</p>
       <p>If your team can verify the change before sign-off, stop there. If you need an independent comparison, ask for the assessment scope and fee. Only if you want an unsent draft, ask for a sponsor proposal for one queue using <code>hospital_denial</code>, <code>hospital_authorization</code> or <code>hospital_discharge</code>. A human sponsor decides whether to proceed.</p>
     </section>
+    <section class="frame" aria-labelledby="starter-title">
+      <p class="kicker">Three fictional exercises</p>
+      <h2 id="starter-title">What should your agent check?</h2>
+      <p>Try one prompt in a connected client. Compare the answer with the expected result below. All three examples use fixed inputs.</p>
+      <h3>Hospital operations</h3>
+      <blockquote>Use DigiTrust to compare all three fictional hospital queues at target. Which could recover the most staff time? Separate capacity from payroll savings.</blockquote>
+      <p>Prior authorization leads with 30 hours a month. Across the three queues, the total is 60 hours a month. Unchanged payroll means zero cash savings.</p>
+      <h3>Card payment retries</h3>
+      <blockquote>Draft an unsent internal fix for a fictional card retry with a missing queue receipt. What evidence is needed to close the handoff? Keep the payment on hold.</blockquote>
+      <p>Look for a matching receiving queue receipt or audit entry by the cutoff. Test a late receipt and a wrong attempt. This draft cannot inspect a live transaction or authorize a retry.</p>
+      <h3>Vendor evidence</h3>
+      <blockquote>Review the fictional vendor packet with DigiTrust. What is missing from its retention explanation? Can we share the packet externally?</blockquote>
+      <p>Ask how evidence is retained and deletion requests are handled. A human must approve sharing.</p>
+    </section>
     <section class="tools" id="tools" aria-labelledby="tools-title">
       <div class="frame">
         <p class="kicker">Tool guide</p>
         <h2 id="tools-title">Choose a task</h2>
         <p>Use the exact tool name and arguments below. Your client’s <code>tools/list</code> response contains the full set of available tools and input options.</p>
         <dl class="menu">
+          <div><dt>Compare hospital queues</dt><dd><code>review_hospital_impact</code><code>{"workflow":"all","scenario":"target"}</code></dd></div>
+          <div><dt>Draft a card retry fix without sending it</dt><dd><code>prepare_sponsor_proposal</code><code>{"workflow":"card_retry","cardContext":"internal_fix"}</code></dd></div>
           <div><dt>Review a fictional denial queue</dt><dd><code>review_hospital_impact</code><code>{"workflow":"denial","scenario":"target"}</code></dd></div>
           <div><dt>Find fictional evidence packets</dt><dd><code>list_demo_evidence_packets</code><code>{}</code></dd></div>
           <div><dt>Review a vendor’s claims and sources</dt><dd><code>get_demo_evidence_packet_review</code><code>{"packetId":"epkt_demo_vendor_review_001"}</code></dd></div>

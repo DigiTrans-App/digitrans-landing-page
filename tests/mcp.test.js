@@ -33,8 +33,9 @@ test("every MCP example uses fictional data or preset choices", () => {
   assert.equal(call.jsonrpc, "2.0");
   assert.deepEqual(call.params, { name: "review_supplier_demo", arguments: { request: "compare" } });
   const examples = [...page.matchAll(/<dd><code>(\w+)<\/code><code>([^<]+)<\/code><\/dd>/g)];
-  assert.equal(examples.length, 5);
+  assert.equal(examples.length, 6);
   assert.deepEqual(Object.fromEntries(examples.map(([, name, args]) => [name, JSON.parse(args)])), {
+    review_hospital_impact: { workflow: "denial", scenario: "target" },
     list_demo_evidence_packets: {},
     get_demo_evidence_packet_review: { packetId: "epkt_demo_vendor_review_001" },
     review_supplier_demo: call.params.arguments,

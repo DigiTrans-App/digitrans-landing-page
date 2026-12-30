@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DigiTrust MCP server | Connect an AI agent to DigiTrust Evidence Assistant</title>
-  <meta name="description" content="Connect to the DigiTrust MCP server over Streamable HTTP. Check AI claims against evidence, test supplier handoffs and draft an assessment proposal." />
+  <meta name="description" content="Connect to the DigiTrust MCP server over Streamable HTTP. Check AI claims against evidence, test supplier handoffs and estimate the impact of repeat work in fictional hospital queues." />
   <link rel="canonical" href="https://www.digitranshq.com/mcp/" />
   <link rel="alternate" type="application/json" href="https://www.digitranshq.com/mcp/server.json" title="DigiTrust MCP server metadata" />
   <meta property="og:title" content="Connect your agent to DigiTrust" />
@@ -52,7 +52,7 @@
             <div><dt>Transport</dt><dd>Streamable HTTP</dd></div>
             <div><dt>Authentication</dt><dd>None</dd></div>
           </dl>
-          <p>Refresh the tool list with <code>tools/list</code>. Look for <code>review_supplier_demo</code>.</p>
+          <p>Refresh the tool list with <code>tools/list</code>. Look for <code>review_hospital_impact</code> or <code>review_supplier_demo</code>.</p>
           <p><small>DigiTrust Evidence Assistant · <a href="https://agentel.tech/mcp-catalog#external-digitrust-evidence-assistant-c06181da-mcp" target="_blank" rel="noopener noreferrer">Editorial pick in Agentel’s MCP Catalog</a>. Agentel checked the documentation, connection and tool list. It did not run the tools.</small></p>
         </section>
       </div>
@@ -78,12 +78,21 @@
         <p>The original falls outside the supplier’s permission. The redacted copy is eligible for human review. Both stay on hold. DigiTrust authorizes neither release.</p>
       </details>
     </section>
+    <section class="frame" aria-labelledby="hospital-title">
+      <p class="kicker">Fictional hospital exercise</p>
+      <h2 id="hospital-title">How much staff time could a hospital recover?</h2>
+      <p class="lead">Try prior authorization, denial management or discharge coordination. Use only the built-in examples. Never enter patient records.</p>
+      <blockquote>Use DigiTrust to check a fictional denial queue. Which repeat tasks could staff avoid? Which reviews must stay? Show the value of staff time separately from any payroll savings.</blockquote>
+      <p>Choose <code>current</code>, <code>halfway</code> or <code>target</code>. In the denial target example, 20 hours a month become available. With unchanged payroll, cash savings are zero.</p>
+      <p>If your team can verify the change before sign-off, stop there. If you need an independent comparison, ask for the assessment scope and fee. Only if you want an unsent draft, ask for a sponsor proposal for one queue using <code>hospital_denial</code>, <code>hospital_authorization</code> or <code>hospital_discharge</code>. A human sponsor decides whether to proceed.</p>
+    </section>
     <section class="tools" id="tools" aria-labelledby="tools-title">
       <div class="frame">
         <p class="kicker">Tool guide</p>
         <h2 id="tools-title">Choose a task</h2>
         <p>Use the exact tool name and arguments below. Your client’s <code>tools/list</code> response contains the full set of available tools and input options.</p>
         <dl class="menu">
+          <div><dt>Review a fictional denial queue</dt><dd><code>review_hospital_impact</code><code>{"workflow":"denial","scenario":"target"}</code></dd></div>
           <div><dt>Find fictional evidence packets</dt><dd><code>list_demo_evidence_packets</code><code>{}</code></dd></div>
           <div><dt>Review a vendor’s claims and sources</dt><dd><code>get_demo_evidence_packet_review</code><code>{"packetId":"epkt_demo_vendor_review_001"}</code></dd></div>
           <div><dt>Compare supplier permissions</dt><dd><code>review_supplier_demo</code><code>{"request":"compare"}</code></dd></div>

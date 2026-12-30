@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.DigiTrans-App/digitrust",
   "title": "DigiTrust Evidence Assistant",
-  "description": "Check AI claims against evidence, test agent handoffs and draft model assessment proposals.",
-  "version": "0.3.2",
+  "description": "Verify AI claims, test agent handoffs and assess hospital workflow impact using fictional cases.",
+  "version": "0.3.3",
   "websiteUrl": "https://www.digitranshq.com/mcp/",
   "remotes": [
     {

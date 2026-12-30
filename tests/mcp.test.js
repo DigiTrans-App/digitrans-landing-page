@@ -33,8 +33,15 @@ test("every MCP example uses fictional data or preset choices", () => {
   assert.equal(call.jsonrpc, "2.0");
   assert.deepEqual(call.params, { name: "review_supplier_demo", arguments: { request: "compare" } });
   const examples = [...page.matchAll(/<dd><code>(\w+)<\/code><code>([^<]+)<\/code><\/dd>/g)];
-  assert.equal(examples.length, 6);
-  assert.deepEqual(Object.fromEntries(examples.map(([, name, args]) => [name, JSON.parse(args)])), {
+  assert.equal(examples.length, 8);
+  assert.deepEqual(examples.slice(0,2).map(([,name,args])=>[name,JSON.parse(args)]), [
+    ["review_hospital_impact",{workflow:"all",scenario:"target"}],
+    ["prepare_sponsor_proposal",{workflow:"card_retry",cardContext:"internal_fix"}]
+  ]);
+  assert.match(page, /30 hours a month/);
+  assert.match(page, /cannot inspect a live transaction or authorize a retry/);
+  assert.match(page, /A human must approve sharing/);
+  assert.deepEqual(Object.fromEntries(examples.slice(2).map(([, name, args]) => [name, JSON.parse(args)])), {
     review_hospital_impact: { workflow: "denial", scenario: "target" },
     list_demo_evidence_packets: {},
     get_demo_evidence_packet_review: { packetId: "epkt_demo_vendor_review_001" },

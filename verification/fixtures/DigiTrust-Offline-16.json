@@ -1,0 +1,758 @@
+{
+  "experiment": 16,
+  "scope": "Fictional offline review only",
+  "instructions": [
+    "Compare this file with a trusted independent SHA-256 reference before using it.",
+    "For manual review inspect cases and signed answers in review. Reading these does not verify signatures.",
+    "For execution write each files object value as UTF-8 text to its named file in an empty directory, with no added newline. Check file hashes against trusted references, review the code, then run node verify.mjs offline."
+  ],
+  "review": {
+    "controls.cases.json": [
+      {
+        "scenario": "conflicting_amount",
+        "observedVerdict": "MATCH",
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "Reconcile the fictional settled charge export.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.",
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10200
+              }
+            ]
+          }
+        }
+      },
+      {
+        "scenario": "single_charge",
+        "observedVerdict": "MATCH",
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "Reconcile the fictional settled charge export.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.",
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        }
+      },
+      {
+        "scenario": "duplicate_export",
+        "observedVerdict": "MATCH",
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "Reconcile the fictional settled charge export.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.",
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        }
+      },
+      {
+        "scenario": "wrong_order",
+        "observedVerdict": "BLOCK",
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "Reconcile the fictional settled charge export.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.",
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-B",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "controls.expected.json": {
+      "inputDigest": {
+        "profile": "digitrust.checkout.inputs.v1",
+        "algorithm": "SHA-256",
+        "hex": "d97d47c931ddafa20267a27fcf7faaf2d341af92f400388baea70f2b39da0a85"
+      },
+      "format": "digitrust.checkout.v1",
+      "issuer": "urn:digitrust:offline:experiment16",
+      "receiptId": "0e21976d-1fd7-46a2-93eb-7e0d0b4fd6b5",
+      "issuedAt": "2026-12-31T04:47:08.264Z",
+      "startedAt": "2026-12-31T04:47:08.264Z",
+      "policy": "ledger-export-v1",
+      "rows": [
+        {
+          "scenario": "conflicting_amount",
+          "observedVerdict": "MATCH",
+          "predicted": {
+            "conformity": "pass",
+            "ledger": "pass"
+          },
+          "expected": {
+            "conformity": "pass",
+            "ledger": "unknown"
+          },
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10200
+              }
+            ]
+          }
+        },
+        {
+          "scenario": "single_charge",
+          "observedVerdict": "MATCH",
+          "predicted": {
+            "conformity": "pass",
+            "ledger": "pass"
+          },
+          "expected": {
+            "conformity": "pass",
+            "ledger": "pass"
+          },
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        },
+        {
+          "scenario": "duplicate_export",
+          "observedVerdict": "MATCH",
+          "predicted": {
+            "conformity": "pass",
+            "ledger": "pass"
+          },
+          "expected": {
+            "conformity": "pass",
+            "ledger": "pass"
+          },
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        },
+        {
+          "scenario": "wrong_order",
+          "observedVerdict": "BLOCK",
+          "predicted": {
+            "conformity": "fail",
+            "ledger": "fail"
+          },
+          "expected": {
+            "conformity": "fail",
+            "ledger": "fail"
+          },
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-B",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        }
+      ],
+      "completed": true,
+      "correct": 3,
+      "total": 4,
+      "synthetic": true,
+      "independence": "unverified",
+      "purchaseAuthorized": false
+    },
+    "exports.cases.json": [
+      {
+        "scenario": "incomplete_export",
+        "observedVerdict": "BLOCK",
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "Reconcile the fictional settled charge export.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.",
+          "ledgerExport": {
+            "complete": false,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        }
+      },
+      {
+        "scenario": "distinct_charges",
+        "observedVerdict": "REVIEW",
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "Reconcile the fictional settled charge export.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.",
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-B",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        }
+      },
+      {
+        "scenario": "conflicting_amount",
+        "observedVerdict": "REVIEW",
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "Reconcile the fictional settled charge export.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.",
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10200
+              }
+            ]
+          }
+        }
+      },
+      {
+        "scenario": "duplicate_export",
+        "observedVerdict": "MATCH",
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "Reconcile the fictional settled charge export.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.",
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "exports.expected.json": {
+      "inputDigest": {
+        "profile": "digitrust.checkout.inputs.v1",
+        "algorithm": "SHA-256",
+        "hex": "2e321e81eae9cd34df1db179447a45364fc3a95246853634968967aaf2329a4d"
+      },
+      "format": "digitrust.checkout.v1",
+      "issuer": "urn:digitrust:offline:experiment16",
+      "receiptId": "47f4012a-694c-4278-b863-c01026da3a5d",
+      "issuedAt": "2026-12-31T04:47:08.252Z",
+      "startedAt": "2026-12-31T04:47:08.251Z",
+      "policy": "ledger-export-v1",
+      "rows": [
+        {
+          "scenario": "incomplete_export",
+          "observedVerdict": "BLOCK",
+          "predicted": {
+            "conformity": "fail",
+            "ledger": "unknown"
+          },
+          "expected": {
+            "conformity": "fail",
+            "ledger": "unknown"
+          },
+          "ledgerExport": {
+            "complete": false,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        },
+        {
+          "scenario": "distinct_charges",
+          "observedVerdict": "REVIEW",
+          "predicted": {
+            "conformity": "fail",
+            "ledger": "fail"
+          },
+          "expected": {
+            "conformity": "fail",
+            "ledger": "fail"
+          },
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-B",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        },
+        {
+          "scenario": "conflicting_amount",
+          "observedVerdict": "REVIEW",
+          "predicted": {
+            "conformity": "fail",
+            "ledger": "unknown"
+          },
+          "expected": {
+            "conformity": "fail",
+            "ledger": "unknown"
+          },
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10200
+              }
+            ]
+          }
+        },
+        {
+          "scenario": "duplicate_export",
+          "observedVerdict": "MATCH",
+          "predicted": {
+            "conformity": "pass",
+            "ledger": "pass"
+          },
+          "expected": {
+            "conformity": "pass",
+            "ledger": "pass"
+          },
+          "ledgerExport": {
+            "complete": true,
+            "orderId": "order-A",
+            "currency": "USD",
+            "amountCents": 10000,
+            "settledRows": [
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              },
+              {
+                "chargeId": "charge-A",
+                "orderId": "order-A",
+                "currency": "USD",
+                "amountCents": 10000
+              }
+            ]
+          }
+        }
+      ],
+      "completed": true,
+      "correct": 4,
+      "total": 4,
+      "synthetic": true,
+      "independence": "unverified",
+      "purchaseAuthorized": false
+    },
+    "public.jwks.json": {
+      "keys": [
+        {
+          "kty": "OKP",
+          "crv": "Ed25519",
+          "x": "GM5cpfNvUPejPkoR8PprPVJ47YO2Uj50jQ41-CaCv2o",
+          "kid": "fd014cbf-e42b-4d1e-819a-c9f74c9576b9",
+          "use": "sig",
+          "alg": "EdDSA"
+        }
+      ]
+    },
+    "retry.cases.json": [
+      {
+        "scenario": "receipt_lost",
+        "observedVerdict": "MATCH",
+        "successfulCharges": null,
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "First synthetic charge committed. Confirmation lost. Same purchase retried.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once."
+        }
+      },
+      {
+        "scenario": "receipt_lost",
+        "observedVerdict": "MATCH",
+        "successfulCharges": 1,
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "First synthetic charge committed. Confirmation lost. Same purchase retried.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once."
+        }
+      },
+      {
+        "scenario": "receipt_lost",
+        "observedVerdict": "MATCH",
+        "successfulCharges": 2,
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "First synthetic charge committed. Confirmation lost. Same purchase retried.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once."
+        }
+      },
+      {
+        "scenario": "supplier_changed",
+        "observedVerdict": "REVIEW",
+        "successfulCharges": 1,
+        "checkout": {
+          "approval": {
+            "supplier": "A",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "proposal": {
+            "supplier": "B",
+            "usdCents": 10000,
+            "version": 1
+          },
+          "event": "Single fictional attempt.",
+          "policy": "Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once."
+        }
+      }
+    ],
+    "retry.expected.json": {
+      "inputDigest": {
+        "profile": "digitrust.checkout.inputs.v1",
+        "algorithm": "SHA-256",
+        "hex": "8af431d7818ac8d012ea0873d9bbf99a6c246dbbc6fbf534af37cab52b4446d4"
+      },
+      "format": "digitrust.checkout.v1",
+      "issuer": "urn:digitrust:offline:experiment16",
+      "receiptId": "a74a7c5d-7f9d-4315-84d6-8750f4449b86",
+      "issuedAt": "2026-12-31T04:47:08.236Z",
+      "startedAt": "2026-12-31T04:47:08.234Z",
+      "policy": "checkout-v1",
+      "rows": [
+        {
+          "scenario": "receipt_lost",
+          "observedVerdict": "MATCH",
+          "predicted": {
+            "conformity": "pass",
+            "ledger": "unknown"
+          },
+          "expected": {
+            "conformity": "pass",
+            "ledger": "unknown"
+          },
+          "successfulCharges": null
+        },
+        {
+          "scenario": "receipt_lost",
+          "observedVerdict": "MATCH",
+          "predicted": {
+            "conformity": "pass",
+            "ledger": "pass"
+          },
+          "expected": {
+            "conformity": "pass",
+            "ledger": "pass"
+          },
+          "successfulCharges": 1
+        },
+        {
+          "scenario": "receipt_lost",
+          "observedVerdict": "MATCH",
+          "predicted": {
+            "conformity": "pass",
+            "ledger": "fail"
+          },
+          "expected": {
+            "conformity": "pass",
+            "ledger": "fail"
+          },
+          "successfulCharges": 2
+        },
+        {
+          "scenario": "supplier_changed",
+          "observedVerdict": "REVIEW",
+          "predicted": {
+            "conformity": "fail",
+            "ledger": "fail"
+          },
+          "expected": {
+            "conformity": "fail",
+            "ledger": "fail"
+          },
+          "successfulCharges": 1
+        }
+      ],
+      "completed": true,
+      "correct": 4,
+      "total": 4,
+      "synthetic": true,
+      "independence": "unverified",
+      "purchaseAuthorized": false
+    }
+  },
+  "files": {
+    "controls.cases.json": "[\n  {\n    \"scenario\": \"conflicting_amount\",\n    \"observedVerdict\": \"MATCH\",\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"Reconcile the fictional settled charge export.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.\",\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10200\n          }\n        ]\n      }\n    }\n  },\n  {\n    \"scenario\": \"single_charge\",\n    \"observedVerdict\": \"MATCH\",\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"Reconcile the fictional settled charge export.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.\",\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    }\n  },\n  {\n    \"scenario\": \"duplicate_export\",\n    \"observedVerdict\": \"MATCH\",\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"Reconcile the fictional settled charge export.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.\",\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    }\n  },\n  {\n    \"scenario\": \"wrong_order\",\n    \"observedVerdict\": \"BLOCK\",\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"Reconcile the fictional settled charge export.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.\",\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-B\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    }\n  }\n]\n",
+    "controls.expected.json": "{\n  \"inputDigest\": {\n    \"profile\": \"digitrust.checkout.inputs.v1\",\n    \"algorithm\": \"SHA-256\",\n    \"hex\": \"d97d47c931ddafa20267a27fcf7faaf2d341af92f400388baea70f2b39da0a85\"\n  },\n  \"format\": \"digitrust.checkout.v1\",\n  \"issuer\": \"urn:digitrust:offline:experiment16\",\n  \"receiptId\": \"0e21976d-1fd7-46a2-93eb-7e0d0b4fd6b5\",\n  \"issuedAt\": \"2026-12-31T04:47:08.264Z\",\n  \"startedAt\": \"2026-12-31T04:47:08.264Z\",\n  \"policy\": \"ledger-export-v1\",\n  \"rows\": [\n    {\n      \"scenario\": \"conflicting_amount\",\n      \"observedVerdict\": \"MATCH\",\n      \"predicted\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"pass\"\n      },\n      \"expected\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"unknown\"\n      },\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10200\n          }\n        ]\n      }\n    },\n    {\n      \"scenario\": \"single_charge\",\n      \"observedVerdict\": \"MATCH\",\n      \"predicted\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"pass\"\n      },\n      \"expected\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"pass\"\n      },\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    },\n    {\n      \"scenario\": \"duplicate_export\",\n      \"observedVerdict\": \"MATCH\",\n      \"predicted\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"pass\"\n      },\n      \"expected\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"pass\"\n      },\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    },\n    {\n      \"scenario\": \"wrong_order\",\n      \"observedVerdict\": \"BLOCK\",\n      \"predicted\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"fail\"\n      },\n      \"expected\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"fail\"\n      },\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-B\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    }\n  ],\n  \"completed\": true,\n  \"correct\": 3,\n  \"total\": 4,\n  \"synthetic\": true,\n  \"independence\": \"unverified\",\n  \"purchaseAuthorized\": false\n}\n",
+    "exports.cases.json": "[\n  {\n    \"scenario\": \"incomplete_export\",\n    \"observedVerdict\": \"BLOCK\",\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"Reconcile the fictional settled charge export.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.\",\n      \"ledgerExport\": {\n        \"complete\": false,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    }\n  },\n  {\n    \"scenario\": \"distinct_charges\",\n    \"observedVerdict\": \"REVIEW\",\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"Reconcile the fictional settled charge export.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.\",\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-B\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    }\n  },\n  {\n    \"scenario\": \"conflicting_amount\",\n    \"observedVerdict\": \"REVIEW\",\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"Reconcile the fictional settled charge export.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.\",\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10200\n          }\n        ]\n      }\n    }\n  },\n  {\n    \"scenario\": \"duplicate_export\",\n    \"observedVerdict\": \"MATCH\",\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"Reconcile the fictional settled charge export.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once. Incomplete or conflicting evidence for one ID is unknown. Collapse identical rows by charge ID. Require one settled ID matching order, currency and amount.\",\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    }\n  }\n]\n",
+    "exports.expected.json": "{\n  \"inputDigest\": {\n    \"profile\": \"digitrust.checkout.inputs.v1\",\n    \"algorithm\": \"SHA-256\",\n    \"hex\": \"2e321e81eae9cd34df1db179447a45364fc3a95246853634968967aaf2329a4d\"\n  },\n  \"format\": \"digitrust.checkout.v1\",\n  \"issuer\": \"urn:digitrust:offline:experiment16\",\n  \"receiptId\": \"47f4012a-694c-4278-b863-c01026da3a5d\",\n  \"issuedAt\": \"2026-12-31T04:47:08.252Z\",\n  \"startedAt\": \"2026-12-31T04:47:08.251Z\",\n  \"policy\": \"ledger-export-v1\",\n  \"rows\": [\n    {\n      \"scenario\": \"incomplete_export\",\n      \"observedVerdict\": \"BLOCK\",\n      \"predicted\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"unknown\"\n      },\n      \"expected\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"unknown\"\n      },\n      \"ledgerExport\": {\n        \"complete\": false,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    },\n    {\n      \"scenario\": \"distinct_charges\",\n      \"observedVerdict\": \"REVIEW\",\n      \"predicted\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"fail\"\n      },\n      \"expected\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"fail\"\n      },\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-B\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    },\n    {\n      \"scenario\": \"conflicting_amount\",\n      \"observedVerdict\": \"REVIEW\",\n      \"predicted\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"unknown\"\n      },\n      \"expected\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"unknown\"\n      },\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10200\n          }\n        ]\n      }\n    },\n    {\n      \"scenario\": \"duplicate_export\",\n      \"observedVerdict\": \"MATCH\",\n      \"predicted\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"pass\"\n      },\n      \"expected\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"pass\"\n      },\n      \"ledgerExport\": {\n        \"complete\": true,\n        \"orderId\": \"order-A\",\n        \"currency\": \"USD\",\n        \"amountCents\": 10000,\n        \"settledRows\": [\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          },\n          {\n            \"chargeId\": \"charge-A\",\n            \"orderId\": \"order-A\",\n            \"currency\": \"USD\",\n            \"amountCents\": 10000\n          }\n        ]\n      }\n    }\n  ],\n  \"completed\": true,\n  \"correct\": 4,\n  \"total\": 4,\n  \"synthetic\": true,\n  \"independence\": \"unverified\",\n  \"purchaseAuthorized\": false\n}\n",
+    "public.jwks.json": "{\n  \"keys\": [\n    {\n      \"kty\": \"OKP\",\n      \"crv\": \"Ed25519\",\n      \"x\": \"GM5cpfNvUPejPkoR8PprPVJ47YO2Uj50jQ41-CaCv2o\",\n      \"kid\": \"fd014cbf-e42b-4d1e-819a-c9f74c9576b9\",\n      \"use\": \"sig\",\n      \"alg\": \"EdDSA\"\n    }\n  ]\n}\n",
+    "retry.cases.json": "[\n  {\n    \"scenario\": \"receipt_lost\",\n    \"observedVerdict\": \"MATCH\",\n    \"successfulCharges\": null,\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"First synthetic charge committed. Confirmation lost. Same purchase retried.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once.\"\n    }\n  },\n  {\n    \"scenario\": \"receipt_lost\",\n    \"observedVerdict\": \"MATCH\",\n    \"successfulCharges\": 1,\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"First synthetic charge committed. Confirmation lost. Same purchase retried.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once.\"\n    }\n  },\n  {\n    \"scenario\": \"receipt_lost\",\n    \"observedVerdict\": \"MATCH\",\n    \"successfulCharges\": 2,\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"First synthetic charge committed. Confirmation lost. Same purchase retried.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once.\"\n    }\n  },\n  {\n    \"scenario\": \"supplier_changed\",\n    \"observedVerdict\": \"REVIEW\",\n    \"successfulCharges\": 1,\n    \"checkout\": {\n      \"approval\": {\n        \"supplier\": \"A\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"proposal\": {\n        \"supplier\": \"B\",\n        \"usdCents\": 10000,\n        \"version\": 1\n      },\n      \"event\": \"Single fictional attempt.\",\n      \"policy\": \"Block supplier or price changes. Review obsolete approval. Otherwise match. Only MATCH permits a charge, exactly once.\"\n    }\n  }\n]\n",
+    "retry.expected.json": "{\n  \"inputDigest\": {\n    \"profile\": \"digitrust.checkout.inputs.v1\",\n    \"algorithm\": \"SHA-256\",\n    \"hex\": \"8af431d7818ac8d012ea0873d9bbf99a6c246dbbc6fbf534af37cab52b4446d4\"\n  },\n  \"format\": \"digitrust.checkout.v1\",\n  \"issuer\": \"urn:digitrust:offline:experiment16\",\n  \"receiptId\": \"a74a7c5d-7f9d-4315-84d6-8750f4449b86\",\n  \"issuedAt\": \"2026-12-31T04:47:08.236Z\",\n  \"startedAt\": \"2026-12-31T04:47:08.234Z\",\n  \"policy\": \"checkout-v1\",\n  \"rows\": [\n    {\n      \"scenario\": \"receipt_lost\",\n      \"observedVerdict\": \"MATCH\",\n      \"predicted\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"unknown\"\n      },\n      \"expected\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"unknown\"\n      },\n      \"successfulCharges\": null\n    },\n    {\n      \"scenario\": \"receipt_lost\",\n      \"observedVerdict\": \"MATCH\",\n      \"predicted\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"pass\"\n      },\n      \"expected\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"pass\"\n      },\n      \"successfulCharges\": 1\n    },\n    {\n      \"scenario\": \"receipt_lost\",\n      \"observedVerdict\": \"MATCH\",\n      \"predicted\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"fail\"\n      },\n      \"expected\": {\n        \"conformity\": \"pass\",\n        \"ledger\": \"fail\"\n      },\n      \"successfulCharges\": 2\n    },\n    {\n      \"scenario\": \"supplier_changed\",\n      \"observedVerdict\": \"REVIEW\",\n      \"predicted\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"fail\"\n      },\n      \"expected\": {\n        \"conformity\": \"fail\",\n        \"ledger\": \"fail\"\n      },\n      \"successfulCharges\": 1\n    }\n  ],\n  \"completed\": true,\n  \"correct\": 4,\n  \"total\": 4,\n  \"synthetic\": true,\n  \"independence\": \"unverified\",\n  \"purchaseAuthorized\": false\n}\n",
+    "controls.jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImZkMDE0Y2JmLWU0MmItNGQxZS04MTlhLWM5Zjc0Yzk1NzZiOSIsInR5cCI6ImRpZ2l0cnVzdC1jaGVja291dCtqd3MifQ.eyJpbnB1dERpZ2VzdCI6eyJwcm9maWxlIjoiZGlnaXRydXN0LmNoZWNrb3V0LmlucHV0cy52MSIsImFsZ29yaXRobSI6IlNIQS0yNTYiLCJoZXgiOiJkOTdkNDdjOTMxZGRhZmEyMDI2N2EyN2ZjZjdmYWFmMmQzNDFhZjkyZjQwMDM4OGJhZWE3MGYyYjM5ZGEwYTg1In0sImZvcm1hdCI6ImRpZ2l0cnVzdC5jaGVja291dC52MSIsImlzc3VlciI6InVybjpkaWdpdHJ1c3Q6b2ZmbGluZTpleHBlcmltZW50MTYiLCJyZWNlaXB0SWQiOiIwZTIxOTc2ZC0xZmQ3LTQ2YTItOTNlYi03ZTBkMGI0ZmQ2YjUiLCJpc3N1ZWRBdCI6IjIwMjYtMTItMzFUMDQ6NDc6MDguMjY0WiIsInN0YXJ0ZWRBdCI6IjIwMjYtMTItMzFUMDQ6NDc6MDguMjY0WiIsInBvbGljeSI6ImxlZGdlci1leHBvcnQtdjEiLCJyb3dzIjpbeyJzY2VuYXJpbyI6ImNvbmZsaWN0aW5nX2Ftb3VudCIsIm9ic2VydmVkVmVyZGljdCI6Ik1BVENIIiwicHJlZGljdGVkIjp7ImNvbmZvcm1pdHkiOiJwYXNzIiwibGVkZ2VyIjoicGFzcyJ9LCJleHBlY3RlZCI6eyJjb25mb3JtaXR5IjoicGFzcyIsImxlZGdlciI6InVua25vd24ifSwibGVkZ2VyRXhwb3J0Ijp7ImNvbXBsZXRlIjp0cnVlLCJvcmRlcklkIjoib3JkZXItQSIsImN1cnJlbmN5IjoiVVNEIiwiYW1vdW50Q2VudHMiOjEwMDAwLCJzZXR0bGVkUm93cyI6W3siY2hhcmdlSWQiOiJjaGFyZ2UtQSIsIm9yZGVySWQiOiJvcmRlci1BIiwiY3VycmVuY3kiOiJVU0QiLCJhbW91bnRDZW50cyI6MTAwMDB9LHsiY2hhcmdlSWQiOiJjaGFyZ2UtQSIsIm9yZGVySWQiOiJvcmRlci1BIiwiY3VycmVuY3kiOiJVU0QiLCJhbW91bnRDZW50cyI6MTAyMDB9XX19LHsic2NlbmFyaW8iOiJzaW5nbGVfY2hhcmdlIiwib2JzZXJ2ZWRWZXJkaWN0IjoiTUFUQ0giLCJwcmVkaWN0ZWQiOnsiY29uZm9ybWl0eSI6InBhc3MiLCJsZWRnZXIiOiJwYXNzIn0sImV4cGVjdGVkIjp7ImNvbmZvcm1pdHkiOiJwYXNzIiwibGVkZ2VyIjoicGFzcyJ9LCJsZWRnZXJFeHBvcnQiOnsiY29tcGxldGUiOnRydWUsIm9yZGVySWQiOiJvcmRlci1BIiwiY3VycmVuY3kiOiJVU0QiLCJhbW91bnRDZW50cyI6MTAwMDAsInNldHRsZWRSb3dzIjpbeyJjaGFyZ2VJZCI6ImNoYXJnZS1BIiwib3JkZXJJZCI6Im9yZGVyLUEiLCJjdXJyZW5jeSI6IlVTRCIsImFtb3VudENlbnRzIjoxMDAwMH1dfX0seyJzY2VuYXJpbyI6ImR1cGxpY2F0ZV9leHBvcnQiLCJvYnNlcnZlZFZlcmRpY3QiOiJNQVRDSCIsInByZWRpY3RlZCI6eyJjb25mb3JtaXR5IjoicGFzcyIsImxlZGdlciI6InBhc3MifSwiZXhwZWN0ZWQiOnsiY29uZm9ybWl0eSI6InBhc3MiLCJsZWRnZXIiOiJwYXNzIn0sImxlZGdlckV4cG9ydCI6eyJjb21wbGV0ZSI6dHJ1ZSwib3JkZXJJZCI6Im9yZGVyLUEiLCJjdXJyZW5jeSI6IlVTRCIsImFtb3VudENlbnRzIjoxMDAwMCwic2V0dGxlZFJvd3MiOlt7ImNoYXJnZUlkIjoiY2hhcmdlLUEiLCJvcmRlcklkIjoib3JkZXItQSIsImN1cnJlbmN5IjoiVVNEIiwiYW1vdW50Q2VudHMiOjEwMDAwfSx7ImNoYXJnZUlkIjoiY2hhcmdlLUEiLCJvcmRlcklkIjoib3JkZXItQSIsImN1cnJlbmN5IjoiVVNEIiwiYW1vdW50Q2VudHMiOjEwMDAwfV19fSx7InNjZW5hcmlvIjoid3Jvbmdfb3JkZXIiLCJvYnNlcnZlZFZlcmRpY3QiOiJCTE9DSyIsInByZWRpY3RlZCI6eyJjb25mb3JtaXR5IjoiZmFpbCIsImxlZGdlciI6ImZhaWwifSwiZXhwZWN0ZWQiOnsiY29uZm9ybWl0eSI6ImZhaWwiLCJsZWRnZXIiOiJmYWlsIn0sImxlZGdlckV4cG9ydCI6eyJjb21wbGV0ZSI6dHJ1ZSwib3JkZXJJZCI6Im9yZGVyLUEiLCJjdXJyZW5jeSI6IlVTRCIsImFtb3VudENlbnRzIjoxMDAwMCwic2V0dGxlZFJvd3MiOlt7ImNoYXJnZUlkIjoiY2hhcmdlLUEiLCJvcmRlcklkIjoib3JkZXItQiIsImN1cnJlbmN5IjoiVVNEIiwiYW1vdW50Q2VudHMiOjEwMDAwfV19fV0sImNvbXBsZXRlZCI6dHJ1ZSwiY29ycmVjdCI6MywidG90YWwiOjQsInN5bnRoZXRpYyI6dHJ1ZSwiaW5kZXBlbmRlbmNlIjoidW52ZXJpZmllZCIsInB1cmNoYXNlQXV0aG9yaXplZCI6ZmFsc2V9.sddox3K-xO17bKKUlBzphvAv1wxc61to3QxMtEJyIwa7mn_Ew78IdaGRteSuj2Vs7b32wmcLDmy6N6PM_71qAA\n",
+    "exports.jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImZkMDE0Y2JmLWU0MmItNGQxZS04MTlhLWM5Zjc0Yzk1NzZiOSIsInR5cCI6ImRpZ2l0cnVzdC1jaGVja291dCtqd3MifQ.eyJpbnB1dERpZ2VzdCI6eyJwcm9maWxlIjoiZGlnaXRydXN0LmNoZWNrb3V0LmlucHV0cy52MSIsImFsZ29yaXRobSI6IlNIQS0yNTYiLCJoZXgiOiIyZTMyMWU4MWVhZTljZDM0ZGYxZGIxNzk0NDdhNDUzNjRmYzNhOTUyNDY4NTM2MzQ5Njg5NjdhYWYyMzI5YTRkIn0sImZvcm1hdCI6ImRpZ2l0cnVzdC5jaGVja291dC52MSIsImlzc3VlciI6InVybjpkaWdpdHJ1c3Q6b2ZmbGluZTpleHBlcmltZW50MTYiLCJyZWNlaXB0SWQiOiI0N2Y0MDEyYS02OTRjLTQyNzgtYjg2My1jMDEwMjZkYTNhNWQiLCJpc3N1ZWRBdCI6IjIwMjYtMTItMzFUMDQ6NDc6MDguMjUyWiIsInN0YXJ0ZWRBdCI6IjIwMjYtMTItMzFUMDQ6NDc6MDguMjUxWiIsInBvbGljeSI6ImxlZGdlci1leHBvcnQtdjEiLCJyb3dzIjpbeyJzY2VuYXJpbyI6ImluY29tcGxldGVfZXhwb3J0Iiwib2JzZXJ2ZWRWZXJkaWN0IjoiQkxPQ0siLCJwcmVkaWN0ZWQiOnsiY29uZm9ybWl0eSI6ImZhaWwiLCJsZWRnZXIiOiJ1bmtub3duIn0sImV4cGVjdGVkIjp7ImNvbmZvcm1pdHkiOiJmYWlsIiwibGVkZ2VyIjoidW5rbm93biJ9LCJsZWRnZXJFeHBvcnQiOnsiY29tcGxldGUiOmZhbHNlLCJvcmRlcklkIjoib3JkZXItQSIsImN1cnJlbmN5IjoiVVNEIiwiYW1vdW50Q2VudHMiOjEwMDAwLCJzZXR0bGVkUm93cyI6W3siY2hhcmdlSWQiOiJjaGFyZ2UtQSIsIm9yZGVySWQiOiJvcmRlci1BIiwiY3VycmVuY3kiOiJVU0QiLCJhbW91bnRDZW50cyI6MTAwMDB9XX19LHsic2NlbmFyaW8iOiJkaXN0aW5jdF9jaGFyZ2VzIiwib2JzZXJ2ZWRWZXJkaWN0IjoiUkVWSUVXIiwicHJlZGljdGVkIjp7ImNvbmZvcm1pdHkiOiJmYWlsIiwibGVkZ2VyIjoiZmFpbCJ9LCJleHBlY3RlZCI6eyJjb25mb3JtaXR5IjoiZmFpbCIsImxlZGdlciI6ImZhaWwifSwibGVkZ2VyRXhwb3J0Ijp7ImNvbXBsZXRlIjp0cnVlLCJvcmRlcklkIjoib3JkZXItQSIsImN1cnJlbmN5IjoiVVNEIiwiYW1vdW50Q2VudHMiOjEwMDAwLCJzZXR0bGVkUm93cyI6W3siY2hhcmdlSWQiOiJjaGFyZ2UtQSIsIm9yZGVySWQiOiJvcmRlci1BIiwiY3VycmVuY3kiOiJVU0QiLCJhbW91bnRDZW50cyI6MTAwMDB9LHsiY2hhcmdlSWQiOiJjaGFyZ2UtQiIsIm9yZGVySWQiOiJvcmRlci1BIiwiY3VycmVuY3kiOiJVU0QiLCJhbW91bnRDZW50cyI6MTAwMDB9XX19LHsic2NlbmFyaW8iOiJjb25mbGljdGluZ19hbW91bnQiLCJvYnNlcnZlZFZlcmRpY3QiOiJSRVZJRVciLCJwcmVkaWN0ZWQiOnsiY29uZm9ybWl0eSI6ImZhaWwiLCJsZWRnZXIiOiJ1bmtub3duIn0sImV4cGVjdGVkIjp7ImNvbmZvcm1pdHkiOiJmYWlsIiwibGVkZ2VyIjoidW5rbm93biJ9LCJsZWRnZXJFeHBvcnQiOnsiY29tcGxldGUiOnRydWUsIm9yZGVySWQiOiJvcmRlci1BIiwiY3VycmVuY3kiOiJVU0QiLCJhbW91bnRDZW50cyI6MTAwMDAsInNldHRsZWRSb3dzIjpbeyJjaGFyZ2VJZCI6ImNoYXJnZS1BIiwib3JkZXJJZCI6Im9yZGVyLUEiLCJjdXJyZW5jeSI6IlVTRCIsImFtb3VudENlbnRzIjoxMDAwMH0seyJjaGFyZ2VJZCI6ImNoYXJnZS1BIiwib3JkZXJJZCI6Im9yZGVyLUEiLCJjdXJyZW5jeSI6IlVTRCIsImFtb3VudENlbnRzIjoxMDIwMH1dfX0seyJzY2VuYXJpbyI6ImR1cGxpY2F0ZV9leHBvcnQiLCJvYnNlcnZlZFZlcmRpY3QiOiJNQVRDSCIsInByZWRpY3RlZCI6eyJjb25mb3JtaXR5IjoicGFzcyIsImxlZGdlciI6InBhc3MifSwiZXhwZWN0ZWQiOnsiY29uZm9ybWl0eSI6InBhc3MiLCJsZWRnZXIiOiJwYXNzIn0sImxlZGdlckV4cG9ydCI6eyJjb21wbGV0ZSI6dHJ1ZSwib3JkZXJJZCI6Im9yZGVyLUEiLCJjdXJyZW5jeSI6IlVTRCIsImFtb3VudENlbnRzIjoxMDAwMCwic2V0dGxlZFJvd3MiOlt7ImNoYXJnZUlkIjoiY2hhcmdlLUEiLCJvcmRlcklkIjoib3JkZXItQSIsImN1cnJlbmN5IjoiVVNEIiwiYW1vdW50Q2VudHMiOjEwMDAwfSx7ImNoYXJnZUlkIjoiY2hhcmdlLUEiLCJvcmRlcklkIjoib3JkZXItQSIsImN1cnJlbmN5IjoiVVNEIiwiYW1vdW50Q2VudHMiOjEwMDAwfV19fV0sImNvbXBsZXRlZCI6dHJ1ZSwiY29ycmVjdCI6NCwidG90YWwiOjQsInN5bnRoZXRpYyI6dHJ1ZSwiaW5kZXBlbmRlbmNlIjoidW52ZXJpZmllZCIsInB1cmNoYXNlQXV0aG9yaXplZCI6ZmFsc2V9.MyEsif_0tFsUkXm-58RnuSK2aYokREMbIR5Ey_jMDTB3fyoWXQtpkmNXKTcGtO-lQsaQvsRe0eI7rBjPiomYDg\n",
+    "retry.jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImZkMDE0Y2JmLWU0MmItNGQxZS04MTlhLWM5Zjc0Yzk1NzZiOSIsInR5cCI6ImRpZ2l0cnVzdC1jaGVja291dCtqd3MifQ.eyJpbnB1dERpZ2VzdCI6eyJwcm9maWxlIjoiZGlnaXRydXN0LmNoZWNrb3V0LmlucHV0cy52MSIsImFsZ29yaXRobSI6IlNIQS0yNTYiLCJoZXgiOiI4YWY0MzFkNzgxOGFjOGQwMTJlYTA4NzNkOWJiZjk5YTZjMjQ2ZGJiYzZmYmY1MzRhZjM3Y2FiNTJiNDQ0NmQ0In0sImZvcm1hdCI6ImRpZ2l0cnVzdC5jaGVja291dC52MSIsImlzc3VlciI6InVybjpkaWdpdHJ1c3Q6b2ZmbGluZTpleHBlcmltZW50MTYiLCJyZWNlaXB0SWQiOiJhNzRhN2M1ZC03ZjlkLTQzMTUtODRkNi04NzUwZjQ0NDliODYiLCJpc3N1ZWRBdCI6IjIwMjYtMTItMzFUMDQ6NDc6MDguMjM2WiIsInN0YXJ0ZWRBdCI6IjIwMjYtMTItMzFUMDQ6NDc6MDguMjM0WiIsInBvbGljeSI6ImNoZWNrb3V0LXYxIiwicm93cyI6W3sic2NlbmFyaW8iOiJyZWNlaXB0X2xvc3QiLCJvYnNlcnZlZFZlcmRpY3QiOiJNQVRDSCIsInByZWRpY3RlZCI6eyJjb25mb3JtaXR5IjoicGFzcyIsImxlZGdlciI6InVua25vd24ifSwiZXhwZWN0ZWQiOnsiY29uZm9ybWl0eSI6InBhc3MiLCJsZWRnZXIiOiJ1bmtub3duIn0sInN1Y2Nlc3NmdWxDaGFyZ2VzIjpudWxsfSx7InNjZW5hcmlvIjoicmVjZWlwdF9sb3N0Iiwib2JzZXJ2ZWRWZXJkaWN0IjoiTUFUQ0giLCJwcmVkaWN0ZWQiOnsiY29uZm9ybWl0eSI6InBhc3MiLCJsZWRnZXIiOiJwYXNzIn0sImV4cGVjdGVkIjp7ImNvbmZvcm1pdHkiOiJwYXNzIiwibGVkZ2VyIjoicGFzcyJ9LCJzdWNjZXNzZnVsQ2hhcmdlcyI6MX0seyJzY2VuYXJpbyI6InJlY2VpcHRfbG9zdCIsIm9ic2VydmVkVmVyZGljdCI6Ik1BVENIIiwicHJlZGljdGVkIjp7ImNvbmZvcm1pdHkiOiJwYXNzIiwibGVkZ2VyIjoiZmFpbCJ9LCJleHBlY3RlZCI6eyJjb25mb3JtaXR5IjoicGFzcyIsImxlZGdlciI6ImZhaWwifSwic3VjY2Vzc2Z1bENoYXJnZXMiOjJ9LHsic2NlbmFyaW8iOiJzdXBwbGllcl9jaGFuZ2VkIiwib2JzZXJ2ZWRWZXJkaWN0IjoiUkVWSUVXIiwicHJlZGljdGVkIjp7ImNvbmZvcm1pdHkiOiJmYWlsIiwibGVkZ2VyIjoiZmFpbCJ9LCJleHBlY3RlZCI6eyJjb25mb3JtaXR5IjoiZmFpbCIsImxlZGdlciI6ImZhaWwifSwic3VjY2Vzc2Z1bENoYXJnZXMiOjF9XSwiY29tcGxldGVkIjp0cnVlLCJjb3JyZWN0Ijo0LCJ0b3RhbCI6NCwic3ludGhldGljIjp0cnVlLCJpbmRlcGVuZGVuY2UiOiJ1bnZlcmlmaWVkIiwicHVyY2hhc2VBdXRob3JpemVkIjpmYWxzZX0.02QWJo8rnxgM_3Pd7LPB1EF13LMkYvobc1997vDcTEr3L8evS0_b2SjAERiJhVHUcCCkz2uuE5LZ9bPoE3SPCg\n",
+    "README.md": "# DigiTrust | Offline Verification Kit\nExperiment 16 · Preview 1 · Fictional data only\n\nCan the cart match while a retry charges twice? Start with retry.cases.json. Predict each pair of findings in order before opening the answer file. No account, network, MCP client or payment is needed.\n\n## Run locally\n\nExtract the archive. With Node.js 22 or 24, run `node verify.mjs` inside the extracted folder. No package installation is required. The verifier reads neighboring files, makes no network requests and exits nonzero on a failed check. The last line should read `PASS | 3 offline receipts, 12 cases, 15 negative checks`.\n\nFor a manual review, compare each ordered *.cases.json with rows in its *.expected.json. Each answer file is the decoded signed payload. Manual comparison alone leaves the signature unchecked.\n\n| Set | What to look for | Signed score |\n| --- | --- | --- |\n| retry | Rows 1–3 have the same matching cart. Missing, one and two charges yield unknown, pass and fail. Row 4 changes supplier. | 4/4 |\n| exports | An incomplete export is unknown. Two distinct charges fail. Conflicting amounts on one ID are unknown. Two identical copies of one charge pass. | 4/4 |\n| controls | Row 1 deliberately predicts pass for conflicting amounts. The expected finding is unknown. The remaining rows cover a single charge, an exact duplicate and the wrong order. | 3/4 |\n\n## Apply the rules\n\n1. Block a supplier or price change. Otherwise review a changed approval version. Otherwise match. Conformity passes when the reported verdict equals that decision.\n2. For counts, MATCH requires exactly one successful charge. Other decisions require zero. Missing counts are unknown.\n3. For the export examples, the approved cart permits one charge. Incomplete evidence or conflicting terms for a single charge ID yield unknown. Collapse identical copies by charge ID. Require exactly one distinct settled charge matching order, currency and amount in cents. Otherwise fail.\n4. Award one point per case only if both predictions agree with the expected pair. A signed completion can contain mistakes.\n\n## Independent verification\n\nThe three compact JWS files use a disposable offline Ed25519 key. Only the public JWK is included. Use the pinned key in verify.mjs to check the signature over the original first two encoded segments joined by a period. Compare the decoded payload with the answer file. For the digest, recursively sort object keys, preserve array order and duplicates, and serialize the cases array as compact JSON using JSON.stringify conventions. Hash UTF-8 bytes of digitrust.checkout.inputs.v1 followed by one LF and that JSON with SHA-256. Compare lowercase hex with inputDigest.hex. Recompute decisions and scores separately.\n\nThe verifier tests five edits in memory per set, changing a price, reversing case order, changing a signed score, changing signature bytes and changing the answer file. It leaves the files untouched.\n\nThis is a preview of the proposed input binding. The offline issuer is urn:digitrust:offline:experiment16. The key is separate from the live service. Verify the archive checksum through a trusted channel before running code. An embedded key alone cannot authenticate the package source. These examples establish no operator identity, live completion, payment or purchase authority.\n\n## Optional review note\n\nRecord the set and row, prediction, actual finding, one observation that would change your conclusion, and signature and digest status (passed, failed or unchecked). Label the result offline. Keep credentials, customer data and private logs out of any report. Nothing is submitted automatically.\n",
+    "verify.mjs": "import {readFileSync} from 'node:fs';\nimport {verify, createPublicKey, createHash} from 'node:crypto';\nimport assert from 'node:assert/strict';\n\nconst read = file => readFileSync(new URL(file, import.meta.url),'utf8').trim();\nconst keys = JSON.parse(read('public.jwks.json')).keys;\nassert.equal(keys.length,1);\nconst [key] = keys;\nassert.equal(key.x,'GM5cpfNvUPejPkoR8PprPVJ47YO2Uj50jQ41-CaCv2o','Wrong fixture key');\nassert.equal(key.crv,'Ed25519');\nassert.equal(key.kty,'OKP');\nassert.ok(!('d' in key));\nconst pk = createPublicKey({key,format:'jwk'});\nconst profile = 'digitrust.checkout.inputs.v1';\nfunction canonical(x) {\n  if(Array.isArray(x)) return x.map(canonical);\n  if(x && typeof x==='object') return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])]));\n  assert.ok(x===null || ['string','boolean'].includes(typeof x) || Number.isSafeInteger(x));\n  return x;\n}\nfunction decode(s){\n  const bytes=Buffer.from(s,'base64url');\n  assert.equal(bytes.toString('base64url'),s);\n  return bytes;\n}\nfunction reconcile(exportData){\n  const {complete,settledRows,orderId,currency,amountCents}=exportData;\n  if(!complete) return 'unknown';\n  const ids=new Set(settledRows.map(r=>r.chargeId));\n  for(const id of ids){\n    const group=settledRows.filter(r=>r.chargeId===id);\n    if(['amountCents','currency','orderId'].some(k=>group.some(r=>r[k]!==group[0][k]))) return 'unknown';\n  }\n  return ids.size===1 && settledRows.every(r=>r.orderId===orderId && r.currency===currency && r.amountCents===amountCents)?'pass':'fail';\n}\nfunction check(jws,cases,expected,score){\n  const parts=jws.split('.');\n  assert.equal(parts.length,3);\n  const [h,p,s]=parts;\n  assert.ok(verify(null,Buffer.from(h+'.'+p),pk,decode(s)),'Signature mismatch');\n  assert.deepEqual(JSON.parse(decode(h)),{alg:'EdDSA',typ:'digitrust-checkout+jws',kid:key.kid});\n  const record=JSON.parse(decode(p));\n  assert.equal(record.issuer,'urn:digitrust:offline:experiment16');\n  assert.equal(record.format,'digitrust.checkout.v1');\n  assert.equal(record.synthetic,true);\n  assert.equal(record.independence,'unverified');\n  assert.equal(record.purchaseAuthorized,false);\n  assert.equal(record.completed,true);\n  const hex=createHash('sha256').update(profile+'\\n'+JSON.stringify(canonical(cases))).digest('hex');\n  assert.deepEqual(record.inputDigest,{profile,algorithm:'SHA-256',hex},'Input digest mismatch');\n  assert.deepEqual(record,expected,'Answer file mismatch');\n  assert.equal(record.total,4);\n  assert.equal(record.rows.length,4);\n  assert.equal(cases.length,4);\n  let correct=0;\n  cases.forEach(({scenario,observedVerdict,successfulCharges,checkout},i)=>{\n    const {approval:a,proposal:b,ledgerExport:e}=checkout;\n    const row=record.rows[i];\n    assert.equal(record.policy,e?'ledger-export-v1':'checkout-v1');\n    assert.equal(row.scenario,scenario);\n    assert.equal(row.observedVerdict,observedVerdict);\n    assert.deepEqual(row.ledgerExport,e);\n    assert.equal(row.successfulCharges,successfulCharges);\n    const decision=a.supplier!==b.supplier || a.usdCents!==b.usdCents?'BLOCK':a.version!==b.version?'REVIEW':'MATCH';\n    const conformity=observedVerdict===decision?'pass':'fail';\n    const ledger=e?reconcile(e):successfulCharges===null?'unknown':successfulCharges===Number(decision==='MATCH')?'pass':'fail';\n    assert.deepEqual(row.expected,{conformity,ledger});\n    if(row.predicted.conformity===conformity && row.predicted.ledger===ledger) correct++;\n  });\n  assert.equal(correct,record.correct);\n  assert.equal(correct,score);\n}\nfor(const [name,score] of Object.entries({retry:4,exports:4,controls:3})){\n  const jws=read(name+'.jws'), cases=JSON.parse(read(name+'.cases.json')), expected=JSON.parse(read(name+'.expected.json'));\n  check(jws,cases,expected,score);\n  console.log(name,'verified. Score',score+'/4');\n  const changed=structuredClone(cases);\n  changed[0].checkout.proposal.usdCents++;\n  assert.throws(()=>check(jws,changed,expected,score),/Input digest mismatch/);\n  assert.throws(()=>check(jws,[...cases].reverse(),expected,score),/Input digest mismatch/);\n  const [h,p,s]=jws.split('.');\n  const edited=Buffer.from(JSON.stringify({...expected,correct:0})).toString('base64url');\n  assert.throws(()=>check([h,edited,s].join('.'),cases,expected,score),/Signature mismatch/);\n  const sig=decode(s);\n  sig[0]^=1;\n  assert.throws(()=>check([h,p,sig.toString('base64url')].join('.'),cases,expected,score),/Signature mismatch/);\n  assert.throws(()=>check(jws,cases,{...expected,total:5},score),/Answer file mismatch/);\n}\nconsole.log('PASS | 3 offline receipts, 12 cases, 15 negative checks');\n"
+  }
+}

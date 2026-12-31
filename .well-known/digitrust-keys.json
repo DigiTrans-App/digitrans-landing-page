@@ -1,0 +1,81 @@
+{
+  "status": "Unsigned reference for synthetic offline fixtures only. Compare the thumbprint with a trusted copy obtained separately. This source alone does not establish independent issuer identity.",
+  "purpose": "Offline fictional checkout verification only",
+  "thumbprint": "RFC 7638 and RFC 8037, SHA-256 base64url",
+  "kits": [
+    {
+      "experiment": 16,
+      "issuer": "urn:digitrust:offline:experiment16",
+      "archive": {
+        "file": "DigiTrust-Offline-Verification-Kit.zip",
+        "sha256": "22fd0fde77a461bb31cba9cd5992aa0068cf547729014d59ff7a56916c79954e",
+        "bytes": 12367,
+        "url": "https://www.digitranshq.com/verification/offline/DigiTrust-Offline-Verification-Kit.zip"
+      },
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "GM5cpfNvUPejPkoR8PprPVJ47YO2Uj50jQ41-CaCv2o",
+        "kid": "fd014cbf-e42b-4d1e-819a-c9f74c9576b9",
+        "use": "sig",
+        "alg": "EdDSA"
+      },
+      "thumbprint": "617D0uBL7_s9JEMFJ6ELID6_rQx_a6LFFL61zzamuAQ",
+      "filesSHA256": {
+        "controls.cases.json": "30aa74f6c936abb3c5b5aa48ca7c1bef711ae8ab34367b6e74bef728fccb2b7f",
+        "controls.expected.json": "0e37b1da5e5768c6a35382e1502caa3f4cdb8c64ed487be4723e5ba52d4b9c45",
+        "exports.cases.json": "cf960bd78e8d163e1bfe3ff27873ec97768106888e2b3b80ae7576598214615e",
+        "exports.expected.json": "c5173c80441b67e638b87401c8d4ed25794d3c4e6e3513b08913f8c14531a0ca",
+        "public.jwks.json": "15cdfde432bb07a4ae30f13331c304315b3a78ac55c2d98315a0154f6a8c92bf",
+        "retry.cases.json": "847a39a0999c14a2dbf0ed962dd520021c54dfffeb5382f538bacf82b09e09ae",
+        "retry.expected.json": "3ee66c1742421b4471e40a9b5e797b793d7e8b5cb77562a5883f8f7532ca7f72",
+        "controls.jws": "d6c1a7264b2a873636a24ba77caf7c9cd501d0d0c5903e27d574b29f997cc569",
+        "exports.jws": "f82015fb19da7f7e42f99d83c7b80f993299d61a2ab3fe96d6498de7cc0901a1",
+        "retry.jws": "180263c5d4281be3f004997c909ca49999a41f62a27f71b3c8cb36d49e221ed2",
+        "README.md": "9b8ba02796d605035cef0fa26b19a28277452b8ab9387f5a23d63b23bd9ebf68",
+        "verify.mjs": "ddb07b4928176c39e28f51feeb3062b5f65777721dfe7afa7a6a688a8b4375d0"
+      },
+      "textBundle": {
+        "file": "DigiTrust-Offline-16.json",
+        "sha256": "1c2435d5fbdeca94cdcf63d61f7e7ece9af35d33196e8f0c6ab82c30ed0e9d57",
+        "bytes": 61920,
+        "url": "https://www.digitranshq.com/verification/fixtures/DigiTrust-Offline-16.json"
+      }
+    },
+    {
+      "experiment": 17,
+      "issuer": "urn:digitrust:offline:experiment17",
+      "archive": {
+        "file": "DigiTrust-Approval-Verification-Kit.zip",
+        "sha256": "fd228ed494b4afc4c1e12bec544db570e64f7ad798455cdd2b058f09be71955c",
+        "bytes": 12780,
+        "url": "https://www.digitranshq.com/verification/offline/DigiTrust-Approval-Verification-Kit.zip"
+      },
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "eHzKBXzidZClXl_cM_uWfBOdwobJuWB7Jql4_cvmrd0",
+        "kid": "3a0930f4-79ae-4001-ac20-9dfe413e94d0",
+        "use": "sig",
+        "alg": "EdDSA"
+      },
+      "thumbprint": "rzsOXN3UaKa10qGg8Xj53TIKaSFNIeqnsheZB4VxcJ4",
+      "filesSHA256": {
+        "stale.cases.json": "7029bb0a54b7df92fcd9d0f4da6944f3d091b131c5f368270988e1a31aabc36a",
+        "refresh.cases.json": "e1ace61f6827bd2c252212d5977d5addca9f4569063ff55c457b4db1ea85599c",
+        "precedence.cases.json": "c951d3a059728ab8f0e7a4aa804e42f20cce3983a62ba57f064d8863e09d7026",
+        "refresh.expected.json": "e59ca087452a616dea45dfddeb20dcd5e9690298401b2d5ab425e3d5c33099b7",
+        "precedence.jws": "3df359330ba9dfb5440c18b7d67cfd7073ab1ee4b585e796b80252d9d378fbf8",
+        "verify.mjs": "9f18d4320062cbb969d7d81d9b902362f5f88bb0bf36256677dc3f4c5037283d",
+        "verify.py": "d8c99427eb2549ac47255d0cb74085b21a54044c84fe282eec2df4be460abc5a",
+        "refresh.jws": "4c933f534c4b1b62a555ba6071fecca98da5b14b05658ece678710f1322f0106",
+        "stale.jws": "95e4925eeb6151201eb112dcdd553315d0de4e25cb60e60a5906382d73d11383",
+        "precedence.expected.json": "251756053e80f3baeacbd458d5920c67015b6e8b4cfdc43366bd56e2537c6a88",
+        "public.jwks.json": "f8c9254b1ddb60c8a8a666c04abee3003b9129f4b8498ef44542b901750cbf07",
+        "README.md": "b34fb08c602e1a3baaf450a5d28344b3be2f2706a715d39d17e5576701b83a8f",
+        "stale.expected.json": "aa630a9363f6ce8fa10cb648b14ca2ef1e1201dc3177ab53e5a73b2b3ad39b1a"
+      }
+    }
+  ],
+  "releases": "https://www.digitranshq.com/verification/releases.json"
+}

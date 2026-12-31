@@ -29,6 +29,17 @@
         "url": "https://www.digitranshq.com/verification/offline/DigiTrust-Approval-Verification-Kit.zip"
       },
       "thumbprint": "rzsOXN3UaKa10qGg8Xj53TIKaSFNIeqnsheZB4VxcJ4"
+    },
+    {
+      "experiment": 19,
+      "issuer": "urn:digitrust:offline:experiment19",
+      "archive": {
+        "file": "DigiTrust-Approval-Version-3.zip",
+        "sha256": "3cf3900a1ec13fe6c1470ec1389d5a55acbebfd297c73148f65bbf1ab6b50ce7",
+        "bytes": 13442,
+        "url": "https://www.digitranshq.com/verification/offline/DigiTrust-Approval-Version-3.zip"
+      },
+      "thumbprint": "zh_9ga1DtYYjampo7rM6Ehcz5Vc_2vEwvfurmFvf05g"
     }
   ]
 }

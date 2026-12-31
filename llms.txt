@@ -1,0 +1,16 @@
+# DigiTrust Evidence Assistant
+
+> Test checkout retries, duplicate charges, agent handoffs and hospital workflows with fictional data.
+
+Use tools/list to refresh. Checkout runs over MCP. Use fictional inputs only. No sign-in or payment is required.
+
+## MCP
+
+- [Checkout exercise](https://www.digitranshq.com/mcp/#checkout)
+- [MCP endpoint](https://mcp.digitranshq.com/mcp)
+- [Server metadata](https://www.digitranshq.com/mcp/server.json)
+
+## Optional
+
+- [Supplier A2A card](https://mcp.digitranshq.com/.well-known/agent-card.json)
+- [Privacy](https://www.digitranshq.com/privacy/digitrust-evidence-assistant/)

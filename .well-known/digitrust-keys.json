@@ -75,6 +75,41 @@
         "README.md": "b34fb08c602e1a3baaf450a5d28344b3be2f2706a715d39d17e5576701b83a8f",
         "stale.expected.json": "aa630a9363f6ce8fa10cb648b14ca2ef1e1201dc3177ab53e5a73b2b3ad39b1a"
       }
+    },
+    {
+      "experiment": 19,
+      "issuer": "urn:digitrust:offline:experiment19",
+      "archive": {
+        "file": "DigiTrust-Approval-Version-3.zip",
+        "sha256": "3cf3900a1ec13fe6c1470ec1389d5a55acbebfd297c73148f65bbf1ab6b50ce7",
+        "bytes": 13442,
+        "url": "https://www.digitranshq.com/verification/offline/DigiTrust-Approval-Version-3.zip"
+      },
+      "thumbprint": "zh_9ga1DtYYjampo7rM6Ehcz5Vc_2vEwvfurmFvf05g",
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "kieKRzfM59kM-_JQHb2rzJanLNczd49TmWpRDzzId0c",
+        "kid": "515a3474-effd-438b-888a-1b1e4b39018f",
+        "use": "sig",
+        "alg": "EdDSA"
+      },
+      "filesSHA256": {
+        "README.md": "e03e9a7ef6586b6c85c2f0dcc30e669569d628885b3aace7b287c6fefa3f61b4",
+        "compare.mjs": "91abedf27fc16c57612835f5b4eeedeac53ecf25b650618d6cd091c3c809c54a",
+        "direction.cases.json": "3a02b1b8d00e458f77a00132b09458e75c48338dd6e4c75543bd589a0ff490a9",
+        "direction.expected.json": "5f31fc4d53eb16509679af4c5955e73e448355bcbadaf4917a92cbad43759980",
+        "direction.jws": "e17405b516dbef292d9041eed236e8f50f130491ab9daf7c9d1ce9e8d88ef6a4",
+        "precedence.cases.json": "c9fc953b21f62bfbe71916f72ea7cb5d6baff518fc7a29efb7cfa6b057ac66eb",
+        "precedence.expected.json": "654f7b6d71f8098b8a6a5cce97b977d9f1789ef63f6986a04ebcfe7783b35f8f",
+        "precedence.jws": "d36220f023b7c9fcbb460f41b99db73f7f313b22b78d78d42c9fb9fd2640f859",
+        "public.jwks.json": "768a85fc22b1d3d394667f521493bd41d0c8b861ba36ffa88a0a62cd6d975537",
+        "review.cases.json": "7d42bc513bda65fa2ed4869b8181cf92de5514dc2bc5e7ce581a7828d34d0383",
+        "review.expected.json": "631db71600c5e2bce459c5a9a222af63843f3c5ed2be3f1afeff6c0963858bde",
+        "review.jws": "a1530f19538a936532a67a8a46f0eaac5ff3495bce6537c937043d10d7b12e3f",
+        "verify.mjs": "30728318f5558d55978c423a51aca10f1909d05f37ae5d9e7200b1845352caa5",
+        "verify.py": "27eb5a4e02b559e54ce811b2bd3f417c24ac1933d7bf2ab6ff5099512683eb23"
+      }
     }
   ],
   "releases": "https://www.digitranshq.com/verification/releases.json"

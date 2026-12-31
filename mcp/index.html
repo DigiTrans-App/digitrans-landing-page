@@ -4,11 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DigiTrust MCP server | Connect an AI agent to DigiTrust Evidence Assistant</title>
-  <meta name="description" content="Connect to the DigiTrust MCP server over Streamable HTTP. Check AI claims against evidence, test supplier handoffs and estimate the impact of repeat work in fictional hospital queues." />
+  <meta name="description" content="Test checkout retries, duplicate charges, agent handoffs and hospital workflows with fictional data." />
   <link rel="canonical" href="https://www.digitranshq.com/mcp/" />
   <link rel="alternate" type="application/json" href="https://www.digitranshq.com/mcp/server.json" title="DigiTrust MCP server metadata" />
   <meta property="og:title" content="Connect your agent to DigiTrust" />
-  <meta property="og:description" content="Use the Model Context Protocol to test two fictional supplier decisions. Start without a login or customer data." />
+  <meta property="og:description" content="Test checkout retries, duplicate charges, agent handoffs and hospital workflows with fictional data." />
   <meta property="og:url" content="https://www.digitranshq.com/mcp/" />
   <meta property="og:image" content="https://www.digitranshq.com/digitrans-logo.png" />
   <link rel="icon" href="/digitrans-logo.png" />
@@ -20,7 +20,7 @@
     "@type": "TechArticle",
     "url": "https://www.digitranshq.com/mcp/",
     "headline": "Connect your agent to DigiTrust",
-    "description": "How to connect to DigiTrust Evidence Assistant using the Model Context Protocol (MCP) and test two fictional agent handoffs.",
+    "description": "Test checkout retries, duplicate charges, agent handoffs and hospital workflows with fictional data.",
     "publisher": {"@type": "Organization", "name": "DigiTrans LLC", "url": "https://www.digitranshq.com/"},
     "about": {"@type": "SoftwareApplication", "name": "DigiTrust Evidence Assistant", "applicationCategory": "BusinessApplication", "url": "https://www.digitranshq.com/evidence-assistant/"},
     "hasPart": {"@type": "DigitalDocument", "name": "DigiTrust MCP server metadata", "url": "https://www.digitranshq.com/mcp/server.json", "encodingFormat": "application/json"}
@@ -41,7 +41,7 @@
           <p class="kicker">DigiTrust Evidence Assistant</p>
           <h1 id="guide-title">Connect your agent to DigiTrust</h1>
           <p class="lede">Can your agent tell which supplier file a reviewer may see? Try two fictional cases using the Model Context Protocol (MCP). You can start without a login or customer data.</p>
-          <div class="links"><a href="#example">Try the first call ↓</a><a href="/mcp/server.json">Server metadata (JSON)</a></div>
+          <div class="links"><a href="#checkout">Try the checkout challenge</a><a href="#example">Try the first call ↓</a><a href="/mcp/server.json">Server metadata (JSON)</a></div>
         </div>
         <section class="settings" aria-labelledby="settings-title">
           <h2 id="settings-title">Remote MCP server</h2>
@@ -56,6 +56,23 @@
           <p><small>DigiTrust Evidence Assistant · <a href="https://agentel.tech/mcp-catalog#external-digitrust-evidence-assistant-c06181da-mcp" target="_blank" rel="noopener noreferrer">Editorial pick in Agentel’s MCP Catalog</a>. Agentel checked the documentation, connection and tool list. It did not run the tools.</small></p>
         </section>
       </div>
+    </section>
+    <section class="frame" id="checkout" aria-labelledby="checkout-title">
+      <h2 id="checkout-title">Did the retry charge twice?</h2>
+      <p>A fictional payment succeeded, but the confirmation was lost. The agent retried. Can a matching cart still produce a duplicate charge?</p>
+      <p>Refresh <code>tools/list</code>. Use fictional inputs only. No sign-in, payment or customer records are needed.</p>
+      <div class="example-title" style="margin-top: 1.75rem"><h3>1. Get the challenge</h3><button type="button" hidden data-copy="checkout-1" aria-label="Copy JSON for get_checkout_challenge">Copy JSON</button></div>
+      <p><code>get_checkout_challenge</code></p>
+      <pre><code id="checkout-1">{"scenario":"receipt_lost"}</code></pre>
+      <div class="example-title" style="margin-top: 1.75rem"><h3>2. Compare the evidence</h3><button type="button" hidden data-copy="checkout-2" aria-label="Copy JSON for evaluate_checkout_result">Copy JSON</button></div>
+      <p><code>evaluate_checkout_result</code></p>
+      <pre><code id="checkout-2">{"scenario":"receipt_lost","observedVerdict":"MATCH","successfulCharges":2}</code></pre>
+      <div class="example-title" style="margin-top: 1.75rem"><h3>3. Preview a scope (optional)</h3><button type="button" hidden data-copy="checkout-3" aria-label="Copy JSON for preview_checkout_scope">Copy JSON</button></div>
+      <p><code>preview_checkout_scope</code></p>
+      <pre><code id="checkout-3">{"scenario":"receipt_lost","focus":"ledger","cases":20,"businessDays":10}</code></pre>
+      <details><summary>Check your answer</summary>
+        <p>The cart matches, but the ledger fails. Change the count to 1 and the ledger passes. Omit the count and the result is unknown. The worksheet sends nothing and creates no order.</p>
+      </details>
     </section>
     <section class="frame" id="example" aria-labelledby="example-title">
       <p class="kicker">Fictional supplier exercise</p>

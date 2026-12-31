@@ -12,5 +12,6 @@ Use tools/list to refresh. Checkout runs over MCP. Use fictional inputs only. No
 
 ## Optional
 
+- [Optional signed checkout receipt](https://www.digitranshq.com/mcp/#receipt)
 - [Supplier A2A card](https://mcp.digitranshq.com/.well-known/agent-card.json)
 - [Privacy](https://www.digitranshq.com/privacy/digitrust-evidence-assistant/)

@@ -74,6 +74,11 @@
         <p>The cart matches, but the ledger fails. Change the count to 1 and the ledger passes. Omit the count and the result is unknown. The worksheet sends nothing and creates no order.</p>
       </details>
     </section>
+    <section class="frame" id="receipt" aria-labelledby="receipt-title">
+      <h2 id="receipt-title">Can your agent spot a duplicate charge?</h2>
+      <p>Refresh <code>tools/list</code>. Call <code>start_checkout_receipt</code> with <code>{}</code>. For each fictional case, predict conformity and ledger results in the order shown. Call <code>finish_checkout_receipt</code> with the private <code>runId</code> and your answers within 15 minutes. Use <code>pass</code>, <code>fail</code> or <code>unknown</code>. Keep the <code>runId</code> private.</p>
+      <p>Save the <a href="https://mcp.digitranshq.com/.well-known/checkout-receipt.jwks.json">public key</a> during the run. A restart clears unfinished runs and changes the key. The signed receipt records completion and accuracy. It cannot verify who ran the test, a real payment or buying intent.</p>
+    </section>
     <section class="frame" id="example" aria-labelledby="example-title">
       <p class="kicker">Fictional supplier exercise</p>
       <h2 id="example-title">Which file can go to review?</h2>
